@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Serv-Up Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Montserrat:wght@500;700&display=swap">
+<style>
+:root{--night:#121a22;--panel:#1a232c;--panel2:#202b35;--on-night:#eef2ee;--muted:rgba(238,242,238,.66);--leaf:#86c454;--line:rgba(255,255,255,.1);--f-display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;--ios:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--night);color:var(--on-night);font:400 1rem/1.6 var(--f-body);overflow-x:hidden}
+a{color:inherit}button{font:inherit;color:inherit}
+.wrap{width:min(1200px,100% - 32px);margin:0 auto}
+nav.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(18,26,34,.92);backdrop-filter:blur(8px)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 1.3rem/1 var(--f-display);white-space:nowrap}.brand svg{width:32px;height:32px}.brand .up{color:var(--leaf)}
+.navr{display:flex;gap:10px;align-items:center}
+.pill-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;cursor:pointer;white-space:nowrap}
+.pill-btn:hover{border-color:var(--leaf);color:var(--leaf)}
+.pill-btn.pri{background:var(--leaf);color:#0d1a06;border-color:var(--leaf)}.pill-btn.pri:hover{filter:brightness(1.07);color:#0d1a06}
+.hero{text-align:center;padding:56px 0 26px}
+.eyebrow{font:500 .78rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--leaf);margin:0 0 14px}
+h1{font:700 clamp(2rem,5vw,3.3rem)/1.08 var(--f-display);letter-spacing:-.02em;margin:0 auto 14px;max-width:16ch}
+.lede{color:var(--muted);font-size:1.08rem;max-width:60ch;margin:0 auto}
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:30px 0 18px;padding:0;list-style:none}
+.steps button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .25s,background .25s}
+.steps button:hover{border-color:rgba(134,196,84,.5)}
+.steps b{display:block;font:500 .7rem/1 var(--f-mono);letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.steps span{font:700 1rem/1.2 var(--f-display)}
+.steps .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--leaf)}
+.steps button.on{background:#1f2f24;border-color:rgba(134,196,84,.6)}.steps button.on b{color:var(--leaf)}
+.steps button.done b::after{content:" ✓";color:var(--leaf)}
+@media (max-width:760px){.steps{gap:6px}.steps button{padding:10px 8px 12px}.steps b{font-size:.6rem;letter-spacing:.06em}.steps span{font-size:.84rem;white-space:nowrap}}
+.ctrl{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
+.ctrl button{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;cursor:pointer;color:var(--muted)}.ctrl button:hover{color:var(--leaf);border-color:var(--leaf)}
+/* layout */
+.stagewrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:28px;align-items:start;padding-bottom:70px}
+.copy h2{font:700 clamp(1.5rem,3vw,2rem)/1.15 var(--f-display);margin:0 0 12px;letter-spacing:-.015em}
+.copy p{color:var(--muted);margin:0 0 16px}
+.copy ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.copy li{display:flex;gap:10px;align-items:flex-start}
+.copy li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23121a22' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.copy .tryhint{margin-top:18px;padding:12px 14px;border:1px dashed rgba(134,196,84,.5);border-radius:12px;color:var(--on-night);font-size:.95rem;display:none}
+.copy.islive .tryhint{display:block}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 0%,#24313c,#151d25);border:1px solid var(--line);border-radius:22px;min-height:520px;overflow:hidden}
+.scene{position:absolute;inset:0;padding:26px;opacity:0;visibility:hidden;transition:opacity .45s}
+.scene.on{opacity:1;visibility:visible;position:relative}
+[data-at]{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+[data-at].in{opacity:1;transform:none}
+/* window chrome */
+.win{background:#0f151b;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.win-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#18212a;border-bottom:1px solid rgba(255,255,255,.08)}
+.win-bar i{width:9px;height:9px;border-radius:50%;background:#3a4450}.win-bar i:nth-child(1){background:#ff5f57}.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar span{margin-left:10px;flex:1;font:500 .72rem/1 var(--f-mono);color:#93a1ad;background:#0f151b;border-radius:6px;padding:5px 10px}
+.win-body{padding:20px}
+.portal{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:400px}
+.side{background:#141c23;border-right:1px solid rgba(255,255,255,.06);padding:14px 10px;font-size:.78rem;color:#93a1ad}
+.side .lg{display:block;font:700 .95rem/1 var(--f-display);color:#fff;margin:2px 4px 16px}.side .lg .up{color:var(--leaf)}
+.side p{margin:0 0 4px;padding:6px 8px;border-radius:8px}
+.side p.act{background:rgba(134,196,84,.14);color:#c9ecaa}
+.side small{display:block;font:500 .62rem/1 var(--f-mono);letter-spacing:.12em;color:#5f6d79;margin:14px 8px 6px}
+.main{padding:18px 20px}
+.main h3{font:700 1.15rem/1.2 var(--f-display);margin:0 0 4px}
+.main .sub{color:#93a1ad;font-size:.84rem;margin:0 0 16px}
+/* step 1 */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.plan{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;position:relative;transition:border-color .3s,background .3s}
+.plan h4{margin:0;font:700 .95rem/1.2 var(--f-display)}.plan p{margin:4px 0 0;font-size:.78rem;color:#93a1ad}
+.plan strong{display:block;font:700 1.25rem/1.1 var(--f-display);margin-top:6px}
+.plan .tag{position:absolute;top:-9px;right:10px;background:var(--leaf);color:#0d1a06;font-size:.62rem;font-weight:700;border-radius:999px;padding:3px 8px}
+.plan.sel{border-color:var(--leaf);background:rgba(134,196,84,.1)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:grid;gap:4px}.fld label{font-size:.72rem;color:#93a1ad}
+.fld div{min-height:38px;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:9px 11px;font-size:.88rem;background:#0b1015}
+.fld div.focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(134,196,84,.18)}
+.caret::after{content:"";display:inline-block;width:1px;height:1em;background:#fff;margin-left:1px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.go{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fakebtn{white-space:nowrap}
+.fakebtn{display:inline-block;background:var(--leaf);color:#0d1a06;font-weight:700;border-radius:999px;padding:10px 20px;font-size:.9rem;transition:transform .15s}
+.fakebtn.press{transform:scale(.93)}
+.toast{display:flex;align-items:center;gap:10px;background:#1f332a;border:1px solid #4e7a35;border-radius:12px;padding:10px 14px;font-size:.88rem}
+.tick{flex:none;width:22px;height:22px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23121a22' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.cursor{position:absolute;width:22px;height:22px;z-index:9;pointer-events:none;transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.4,0,.2,1);left:60%;top:85%;opacity:0}
+.cursor.show{opacity:1}
+.cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.cursor.clk::after{content:"";position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;border:2px solid var(--leaf);animation:ring .5s ease-out}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+/* step 2 */
+.prog{height:6px;border-radius:9px;background:#26313b;overflow:hidden;margin-bottom:16px}.prog i{display:block;height:100%;width:0;background:var(--leaf);transition:width .6s}
+.check{display:grid;gap:10px}
+.ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;background:#121a21}
+.ck .dot{width:22px;height:22px;border-radius:50%;border:2px solid #3a4450;transition:all .3s}
+.ck.ok .dot{border-color:var(--leaf);background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23121a22' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.ck h5{margin:0;font:600 .92rem/1.3 var(--f-body)}.ck p{margin:2px 0 0;font-size:.78rem;color:#93a1ad}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:.74rem;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;background:#18212a}
+.chip.g{border-color:rgba(134,196,84,.45);color:#c9ecaa}
+.av{display:inline-flex;align-items:center;gap:6px}.av i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.6rem;font-weight:700;color:#0d1a06}
+.sla{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.78rem;color:#c8d1d8}
+.slider{position:relative;flex:1;height:6px;border-radius:9px;background:#26313b}.slider i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:var(--leaf);transition:width 1s}.slider b{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;transition:left 1s}
+/* step 3 */
+.tree{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:16px}
+.box{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;background:#121a21}
+.box h5{margin:0 0 10px;font:500 .66rem/1 var(--f-mono);letter-spacing:.14em;color:#7d8b97;text-transform:uppercase}
+.node{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:#18212a;margin-bottom:6px;font-size:.86rem}
+.node.v{background:rgba(134,196,84,.12);font-weight:700}
+.node.o{margin-left:18px;position:relative}.node.o::before{content:"";position:absolute;left:-12px;top:-6px;width:10px;height:22px;border-left:1px solid #3a4450;border-bottom:1px solid #3a4450;border-bottom-left-radius:6px}
+.node small{margin-left:auto;color:#7d8b97;font-size:.7rem}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.loc{font:500 .72rem/1 var(--f-mono);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;background:#18212a}
+.loc.hl{border-color:var(--leaf);color:#c9ecaa;background:rgba(134,196,84,.12)}
+.route{display:grid;gap:6px;margin-top:12px}
+.rt{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:6px;font-size:.8rem}
+.rt span{background:#18212a;border-radius:8px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt em{font-style:normal;color:var(--leaf);text-align:center}
+.rt span:last-child{border:1px solid rgba(134,196,84,.35)}
+/* device */
+.dev{position:relative;width:100%;aspect-ratio:1;container-type:inline-size;border-radius:50%}
+.dev .bz{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:49.9% 50.1%;transition:transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.dev .scr{position:absolute;left:11.4%;top:11.4%;width:77.2%;height:77.2%;border-radius:50%;overflow:hidden;background:#0b2a3f;z-index:2;box-shadow:0 0 0 .35cqw #000,0 0 0 4.2cqw #070708,0 0 0 4.55cqw #1d1d20,0 0 0 4.7cqw rgba(0,0,0,.55);display:grid;place-items:center;text-align:center;color:#fff;font-family:"Montserrat",Arial,sans-serif;user-select:none}
+.dev .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.dev .scr::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(4,16,28,.72),rgba(4,16,28,.45) 75%);z-index:1}
+.dev .ui{position:relative;z-index:2;display:grid;gap:2cqw;justify-items:center;padding:0 6% 4cqw}
+.dev .k{font:700 3.6cqw/1 "Montserrat",Arial,sans-serif;letter-spacing:.18em;color:#7fe3ef;padding-bottom:1.4cqw;border-bottom:2px solid #7fe3ef}
+.dev .n{font:700 8.6cqw/1.06 "Montserrat",Arial,sans-serif;max-width:66cqw;text-wrap:balance}
+.dev .t{font:500 3.1cqw/1 "Montserrat",Arial,sans-serif;letter-spacing:.16em;opacity:.8}
+.dev .p{margin-top:1.4cqw;font:700 4cqw/1 "Montserrat",Arial,sans-serif;background:#5fd6e6;color:#06263a;border-radius:999px;padding:2.6cqw 5.4cqw;border:0;cursor:pointer;position:relative}
+.dev .p.dev .cfrow{display:flex;gap:2.4cqw;margin-top:1.4cqw;position:relative;z-index:3}.dev .cfrow .p{margin-top:0}
+.dev .cfx{font:700 4cqw/1 "Montserrat",Arial,sans-serif;background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:2.6cqw 4.4cqw;cursor:pointer}
+.pulse::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid #5fd6e6;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.dev .dots{position:absolute;bottom:10%;left:0;right:0;z-index:2;display:flex;justify-content:center;gap:1.5cqw}
+.dev .dots i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:rgba(255,255,255,.35);transition:width .3s}.dev .dots i.on{background:#fff;width:4.6cqw;border-radius:2cqw}
+.dev .sent .ok{width:12cqw;height:12cqw;border-radius:50%;background:#5fd6e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%2306263a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat;animation:pop .4s}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.dev .msg{font:500 3.6cqw/1.35 "Montserrat",Arial,sans-serif;max-width:56cqw;opacity:.9}
+.dev .code{font:700 10cqw/1 "Montserrat",Arial,sans-serif;letter-spacing:.06em}
+.devnav{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.devnav button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#18212a;cursor:pointer;font-size:1rem}.devnav button:hover{border-color:var(--leaf);color:var(--leaf)}
+.online{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#9bd368}.online i{width:7px;height:7px;border-radius:50%;background:#4cd964;box-shadow:0 0 0 3px rgba(76,217,100,.2)}
+/* step 4 */
+.s4{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:22px;align-items:center}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:9px;background:#18212a;margin-bottom:6px;font-size:.84rem}
+.sw{width:32px;height:18px;border-radius:999px;background:#3a4450;position:relative;transition:background .3s}.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .3s}
+.tog.on .sw{background:var(--leaf)}.tog.on .sw::after{left:16px}
+/* step 5: live */
+.live{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) minmax(0,.95fr);gap:18px;align-items:start}
+.col h6{margin:0 0 10px;font:500 .66rem/1 var(--f-mono);letter-spacing:.14em;color:#7d8b97;text-transform:uppercase;display:flex;justify-content:space-between}
+.board{background:#0f151b;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;display:grid;gap:8px;min-height:330px;align-content:start}
+.bh{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;padding:2px 4px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
+.bh b{font:700 .9rem/1 var(--f-display)}
+.stats{display:flex;gap:12px;font-size:.7rem;color:#93a1ad}.stats strong{color:#fff;font:700 .95rem/1 var(--f-display);margin-right:3px}
+.rq{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;background:#eef1f4;color:#1b2430;border-radius:11px;padding:8px;transition:background .4s,opacity .5s,transform .5s}
+.rq.new{animation:slidein .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 3px rgba(134,196,84,.6)}
+@keyframes slidein{from{transform:translateY(-14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.rq.wait{background:#fdecea}.rq.ack{background:#eaf6ea}.rq.done{opacity:.55}
+.rq .lc{height:46px;border-radius:9px;background:#2a6ee8;color:#fff;display:grid;place-items:center;text-align:center;font:700 .62rem/1.1 var(--f-body)}.rq .lc big{display:block;font-size:.95rem}
+.rq h4{margin:0;font:700 .84rem/1.2 var(--f-body);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rq p{margin:2px 0 0;font-size:.68rem;color:#5b6775}
+.tg{font-size:.6rem;font-weight:700;border-radius:999px;padding:2px 7px;color:#fff;background:#f08a24}.tg.a{background:#2fa04b}.tg.d{background:#6b7680}
+.tm{font:500 .66rem/1 var(--f-mono);color:#c2410c}.rq.ack .tm{color:#2f7d43}
+.rq .bt{font-size:.62rem;font-weight:700;background:#2a6ee8;color:#fff;border-radius:7px;padding:6px 8px;white-space:nowrap}
+/* phone (deck app style) */
+.phwrap{position:relative;display:flex;justify-content:flex-start;width:100%;max-width:252px;margin:0 auto}
+.phone{overflow:hidden;flex:none;width:calc(100% - 46px);max-width:190px;height:auto;aspect-ratio:71.5/147;background:#000;border:3px solid #2b3036;border-radius:34px;padding:9px 9px 12px;display:grid;align-content:start;gap:7px;font-family:var(--ios);position:relative;box-shadow:0 26px 50px -24px rgba(0,0,0,.9)}
+.phone .nt{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:56px;height:15px;border-radius:999px;background:#000;border:1px solid #1a1d21}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:2px 10px 0;height:16px;font-size:.62rem;font-weight:600}
+.sb i{width:16px;height:8px;border:1px solid #fff;border-radius:2px;position:relative}.sb i::after{content:"";position:absolute;inset:1px;background:#fff}
+.ah{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 2px}.ah b{font-size:.76rem;font-weight:600;white-space:nowrap}.ah span{display:flex;align-items:center;gap:4px;font-size:.6rem;color:#4cd964}.ah span i{width:5px;height:5px;border-radius:50%;background:#4cd964}
+.ac{border:1px solid #1d2126;border-radius:11px;padding:7px;display:grid;gap:5px;background:#000;transition:background .4s,border-color .4s}
+.ac.new{animation:slidein .5s cubic-bezier(.2,.8,.2,1)}
+.ac.ok{background:#07170d;border-color:#1f4a2a}.ac.cl{opacity:.5}
+.at{display:flex;align-items:center;gap:5px;min-width:0}.at em{font-style:normal;font-size:.56rem;font-weight:600;color:#3b8ff0;background:#0b1d30;border-radius:5px;padding:2px 5px;white-space:nowrap}.at b{font-size:.68rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as{display:flex;justify-content:space-between;align-items:center;font-size:.58rem}.as span{display:flex;align-items:center;gap:4px}.as i{width:5px;height:5px;border-radius:50%;background:#ff9f0a}.ac.ok .as i{background:#30d158}.as small{color:#8e8e93;font-size:.56rem}
+.ac p{margin:0;font-size:.55rem;color:#8e8e93}
+.ab{display:flex;justify-content:flex-end;gap:5px}.ab button{border:0;font-family:var(--ios);font-size:.6rem;font-weight:600;border-radius:999px;padding:4px 10px;cursor:pointer}
+.ab .pk{background:#08325a;color:#2f8ef6}.ab .cx{background:#3d0e0e;color:#f04848}.ab button:hover{filter:brightness(1.25)}
+.watch{position:absolute;right:0;bottom:26px;width:96px;height:116px;border-radius:26px;background:#0b0d10;border:3px solid #2b3036;padding:6px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8);font-family:var(--ios)}
+.watch>div{height:100%;border-radius:19px;background:#000;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;padding:4px}
+.watch b{font-size:.7rem;font-weight:600}.watch small{font-size:.52rem;color:#8e8e93}.watch span{margin-top:3px;background:#08325a;color:#2f8ef6;border-radius:999px;font-size:.56rem;font-weight:600;padding:3px 10px}
+.watch.buzz{animation:buzz .5s 2}
+@keyframes buzz{0%,100%{transform:none}20%{transform:translateX(-3px) rotate(-2deg)}40%{transform:translateX(3px) rotate(2deg)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.watch span.idle{color:#8e8e93;font-size:.6rem;background:none;padding:0;margin:0;font-weight:500}
+.packet{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 6px rgba(134,196,84,.25),0 0 24px 6px rgba(134,196,84,.6);z-index:8;pointer-events:none;transition:left .7s cubic-bezier(.5,0,.3,1),top .7s cubic-bezier(.5,0,.3,1),opacity .3s}
+.timeline{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tl{font-size:.76rem;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:#7d8b97;transition:all .3s}
+.tl.on{border-color:var(--leaf);color:#c9ecaa;background:rgba(134,196,84,.1)}
+.again{margin-top:12px}
+.cta{text-align:center;padding:60px 0 70px;border-top:1px solid var(--line)}
+.cta h2{font:700 clamp(1.6rem,3.6vw,2.3rem)/1.15 var(--f-display);margin:0 0 10px}
+.cta p{color:var(--muted);margin:0 auto 22px;max-width:56ch}
+.cta .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.85rem}
+@media (max-width:1080px){.stagewrap{grid-template-columns:1fr}.live{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.live .c-dash{grid-column:1/-1;order:3}}
+@media (max-width:760px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));overflow-x:auto;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}
+.scene{padding:14px}.portal{grid-template-columns:1fr}.side{display:none}.plans{grid-template-columns:1fr 1fr 1fr;gap:6px}.plan{padding:9px}.plan strong{font-size:1rem}.form{grid-template-columns:1fr}.tree,.s4{grid-template-columns:1fr}.live{grid-template-columns:1fr}.live .c-dash{order:0}.navr .hide-s{display:none}.stage{min-height:0}.s4 .dev{max-width:240px;margin:0 auto}.c-dev .dev{max-width:280px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.s4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.s4ph{max-width:220px}.s4ph .phone{width:100%;max-width:210px}
+.dev .qr{width:40cqw;height:40cqw;border-radius:2cqw;margin:1cqw 0}
+.closeb{font:600 3cqw/1 "Montserrat",Arial,sans-serif;background:rgba(255,255,255,.12);border-radius:999px;padding:1.8cqw 6cqw;margin-top:.5cqw}
+.s4ph .phone{display:flex;flex-direction:column}.ps{position:relative;flex:1;min-height:0;font-family:var(--ios)}
+.ap-top{display:flex;align-items:center;gap:8px;background:#121a2b;margin:0 -9px;padding:8px 12px}.ap-top .hb{font-size:.8rem}.ap-top b{display:block;font-size:.72rem}.ap-top small{font-size:.55rem;color:#9aa4b2}.ap-top em{margin-left:auto;font-style:normal;font-size:.55rem;color:#9aa4b2}
+.empty{font-size:.6rem;color:#8e8e93;text-align:center;margin:30px 8px}
+.menu{position:absolute;left:-2px;top:6px;width:78%;background:rgba(40,42,46,.97);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:8px 0;animation:pop .25s;box-shadow:0 16px 30px rgba(0,0,0,.6)}
+.menu .mi{margin:0;padding:6px 12px;font-size:.66rem}.menu .dim{color:#8e8e93;font-size:.56rem}.menu .red{color:#ff453a}.menu hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:4px 10px}.menu .mi.hl,.row.hl{background:rgba(255,255,255,.1)}
+.sheet{position:absolute;inset:4px -5px -8px;background:#1c1c1e;border-radius:18px 18px 0 0;padding:10px 10px;animation:slideup .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideup{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+.sheet .done{float:right;font-size:.58rem;background:#2c2c2e;border-radius:999px;padding:4px 9px}
+.sheet h4{clear:both;margin:4px 2px 8px;font-size:1rem;font-weight:700}
+.sheet .sec{margin:8px 6px 4px;font-size:.58rem;color:#8e8e93;font-weight:600}
+.grp{background:#2c2c2e;border-radius:11px;overflow:hidden}
+.row{display:flex;justify-content:space-between;gap:6px;padding:7px 10px;font-size:.6rem;border-bottom:1px solid rgba(255,255,255,.07)}.row:last-child{border-bottom:0}.row em{font-style:normal;color:#8e8e93}
+.row.tx{display:block;font-size:.56rem}.row.bl{color:#0a84ff;justify-content:flex-start;transition:background .2s}
+.cam{position:absolute;inset:0 -9px -12px;background:radial-gradient(circle at 50% 45%,#2a2f36,#0b0d10);display:grid;place-items:center;align-content:center;gap:12px}
+.cam p{margin:0;font-size:.6rem;color:#ddd}
+.vf{position:relative;width:118px;height:118px;display:grid;place-items:center}.vf .qr{width:84px;height:84px;transform:rotate(-6deg) perspective(200px) rotateX(12deg);filter:brightness(.92)}
+.vf b{position:absolute;width:22px;height:22px;border:3px solid #ffd60a}.vf .c1{left:0;top:0;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.vf .c2{right:0;top:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}.vf .c3{left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 8px}.vf .c4{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.scanl{position:absolute;left:12px;right:12px;height:2px;background:#ffd60a;box-shadow:0 0 10px #ffd60a;animation:scan 1.2s ease-in-out infinite alternate}
+@keyframes scan{from{top:14px}to{top:102px}}
+.added{display:grid;justify-items:center;text-align:center;gap:4px;padding-top:70px;animation:pop .35s}.added h4{margin:6px 0 0;font-size:.9rem}.added p{margin:0;font-size:.62rem;color:#30d158}.added small{font-size:.55rem;color:#8e8e93;max-width:80%}
+.tick.big{width:44px;height:44px}
+@media (max-width:760px){.s4{grid-template-columns:1fr}.s4ph{margin:10px auto 0}}
+.dev .hit{position:absolute;inset:0;border-radius:50%;z-index:1;touch-action:none;cursor:grab}.dev .hit.grab{cursor:grabbing}
+.stagewrap.wide{grid-template-columns:1fr;gap:18px}
+.stagewrap.wide .copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:start}
+.stagewrap.wide .copy .eyebrow,.stagewrap.wide .copy h2{grid-column:1}.stagewrap.wide .copy>p:not(.eyebrow){grid-column:1}
+.stagewrap.wide .copy ul{grid-column:2;grid-row:1/4;align-self:center}.stagewrap.wide .copy .tryhint{grid-column:1/-1;margin-top:6px}
+.stagewrap.wide .scene{padding:30px}
+.stagewrap.wide .live{grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,.9fr);gap:26px;align-items:center}
+.stagewrap.wide .c-dev .dev{max-width:400px;margin:0 auto}
+.stagewrap.wide .board{min-height:340px;padding:14px;gap:10px}
+.stagewrap.wide .rq{padding:11px;grid-template-columns:54px minmax(0,1fr) auto}.stagewrap.wide .rq .lc{height:54px}.stagewrap.wide .rq h4{font-size:.95rem}.stagewrap.wide .rq p{font-size:.75rem}
+.stagewrap.wide .phwrap{max-width:290px}.stagewrap.wide .phone{max-width:225px}
+.stagewrap.wide .devnav button{width:44px;height:44px;font-size:1.2rem}
+@media (max-width:1080px){.stagewrap.wide .copy{display:block}.stagewrap.wide .live{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:760px){.stagewrap.wide .live{grid-template-columns:1fr}.stagewrap.wide .scene{padding:14px}.stagewrap.wide .c-dev .dev{max-width:320px}}
+.sub{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;padding:16px}
+.sh{margin:10px 0 6px;font-size:.78rem;font-weight:600}.sh:first-child{margin-top:0}
+.sub .plans{margin-bottom:6px;gap:8px}.sub .plan{padding:9px 10px}.sub .plan h4{font-size:.85rem}.sub .plan p{font-size:.68rem;margin-top:2px}.sub .plan strong{font-size:1.05rem;margin-top:4px}
+.fine{margin:0;font-size:.64rem;color:#93a1ad}
+.step{display:inline-flex;align-items:center;gap:22px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:#0b1015;padding:6px 14px;font-size:.9rem}.step span{transition:transform .12s;display:inline-block}.step span.press{transform:scale(.8);color:var(--leaf)}
+.sub .form{gap:8px}.sub .fld div{min-height:32px;padding:6px 10px;font-size:.8rem}.sub .fld label{font-size:.66rem}
+.fakebtn.wide{display:block;text-align:center;width:100%}
+.sum{background:#141c23;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:.78rem;align-self:start}
+.sr{display:flex;justify-content:space-between;padding:5px 0;color:#c8d1d8}.sr b{color:#fff}
+.sr.tot{border-top:1px solid rgba(255,255,255,.08);margin-top:6px;padding-top:9px;font-weight:600}.sr.tot b{color:var(--leaf);font:700 1.25rem/1 var(--f-display)}
+.sum small{display:block;text-align:right;font-size:.62rem;color:#93a1ad;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:8px}
+.sr.tot2{border-top:1px solid rgba(255,255,255,.08);margin-top:4px;padding-top:8px;font-weight:600}.sr.tot2 b{font:700 1.05rem/1 var(--f-display)}
+.sum .toast{font-size:.74rem;padding:8px 10px}
+@media (max-width:760px){.sub{grid-template-columns:1fr}}
+.watch .wbtn{cursor:pointer;transition:filter .15s,transform .1s}.watch .wbtn:hover{filter:brightness(1.35)}.watch .wbtn:active{transform:scale(.92)}.watch{z-index:3}
+.tabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tabs span{font-size:.78rem;padding:7px 10px;color:#93a1ad;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .3s}.tabs span.act{color:#fff;border-color:var(--leaf)}
+.side p[data-tab].act{background:rgba(134,196,84,.14);color:#c9ecaa}
+.pane{display:none}.pane.on{display:block;animation:fadein .4s}@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.srt{border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden}
+.srh,.srr{display:grid;grid-template-columns:1.3fr 1.2fr .6fr;gap:8px;padding:9px 12px;font-size:.8rem;align-items:center}
+.srh{font:500 .62rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#7d8b97;background:#141c23}
+.srr{border-top:1px solid rgba(255,255,255,.06)}.srr span{color:#c8d1d8}.srr em{font-style:normal;font:500 .74rem/1 var(--f-mono);color:var(--leaf)}
+.srr.newr{display:none}.srr.newr.in{display:grid;background:rgba(134,196,84,.1);animation:slidein .4s}
+.fakebtn.sm{padding:7px 14px;font-size:.8rem}
+.dm{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+.dmr{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:#18212a;margin-bottom:6px;font-size:.84rem;border:1px solid transparent;transition:all .3s}
+.dmr i{font-style:normal;color:#5f6d79;letter-spacing:-2px}.dmr .sw{margin-left:auto}.dmr .sw.on{background:var(--leaf)}.dmr .sw.on::after{left:16px}
+.dmr.hl{border-color:rgba(134,196,84,.5);background:rgba(134,196,84,.08)}
+.dev.mini{max-width:200px;margin:0 auto}.dev.mini .n{font-size:9cqw}
+.qrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qc{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;background:#141c23;text-align:center;display:grid;gap:4px;justify-items:center}
+.qc .qi{width:96px;height:96px}.qc .qi svg{width:100%;height:100%;border-radius:6px}.qc b{font-size:.86rem;margin-top:4px}.qc small{font-size:.7rem;color:#93a1ad}
+@media (max-width:760px){.dm{grid-template-columns:1fr}.qrs{gap:6px}.qc .qi{width:70px;height:70px}.srh,.srr{font-size:.72rem;padding:8px}}
+.main p.sub{display:block;padding:0;margin:0 0 14px}
+
+body.embed{background:transparent;padding:0!important;overflow:hidden}
+body.embed nav.top,body.embed header.hero,body.embed .steps,body.embed .ctrl,body.embed .copy,body.embed section.cta,body.embed footer{display:none!important}
+body.embed main{padding:0!important;width:100%!important;max-width:none!important}
+body.embed .stagewrap{padding-bottom:0!important;display:block!important}
+.dqr{width:27cqw;line-height:0;margin:1cqw 0}.dqr svg{width:100%!important;height:auto!important;display:block;border-radius:1.6cqw;transform:none!important;margin:0!important;filter:none!important}.dev .ui .msg.qm{font-size:4.2cqw}#d5dots.hide{visibility:hidden}
+</style></head><body>
+<script>if(/[?&]embed=live/.test(location.search))document.body.classList.add("embed")</script>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="index.html#top" aria-label="Serv-Up home"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 6.5l3 3-3 3-3-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 33a15 15 0 0130 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 26a8 8 0 015-5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M5 37h38M15 42h18" stroke="#86c454" stroke-width="2.6" stroke-linecap="round"/></svg><span>Serv-<span class="up">Up</span></span></a>
+  <div class="navr"><a class="pill-btn hide-s" href="index.html#top">← Back to Serv-Up</a><a class="pill-btn pri" href="index.html#sales">Book a demo</a></div>
+</div></nav>
+
+<main class="wrap">
+  <header class="hero">
+    <p class="eyebrow">How it works</p>
+    <h1>From sign-up to your first live request</h1>
+    <p class="lede">Four steps from subscribing to going live. At the last step, try it yourself.</p>
+  </header>
+
+  <ol class="steps" id="steps">
+    <li><button type="button" data-s="0"><b>STEP 1</b><span>Subscribe</span><i class="bar"></i></button></li>
+    <li><button type="button" data-s="1"><b>STEP 2</b><span>Onboard</span><i class="bar"></i></button></li>
+    <li><button type="button" data-s="2"><b>STEP 3</b><span>Set up</span><i class="bar"></i></button></li>
+    <li><button type="button" data-s="3"><b>STEP 4</b><span>Go live</span><i class="bar"></i></button></li>
+  </ol>
+  <div class="ctrl"><button type="button" id="replay">↺ Replay step</button><button type="button" id="play">❚❚ Pause</button></div>
+
+  <div class="stagewrap">
+    <div class="copy" id="copy"></div>
+    <div class="stage" id="stage">
+      <!-- 1 sign up -->
+      <section class="scene" data-scene="0">
+        <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>serv-up.com/subscribe</span></div>
+          <div class="win-body sub">
+            <div class="sf">
+              <p class="sh">1. Choose your plan</p>
+              <div class="plans">
+                <div class="plan" data-plan="core"><h4>Core</h4><p>Single-site venues</p><strong>£6.99</strong></div>
+                <div class="plan" data-plan="plus"><h4>Plus</h4><p>Best value</p><strong>£9.99</strong></div>
+                <div class="plan" data-plan="pro"><h4>Pro</h4><p>Full package</p><strong>£11.99</strong></div>
+              </div>
+              <p class="fine">Per device, per month, excluding VAT. Devices are £50 each and set-up is £100 per venue, one-off.</p>
+              <p class="sh">2. Number of devices</p>
+              <div class="step"><span>−</span><b id="nd">1</b><span id="ndp">+</span></div>
+              <p class="sh">3. Your business</p>
+              <div class="form"><div class="fld"><label>Business name</label><div data-type="Demo Venue"></div></div><div class="fld"><label>Type of venue</label><div data-type="Restaurant"></div></div></div>
+              <p class="sh">4. Your details</p>
+              <div class="form"><div class="fld"><label>Full name</label><div data-type="John Adams"></div></div><div class="fld"><label>Work email</label><div data-type="john@demovenue.co.uk"></div></div></div>
+              <div class="go"><span class="fakebtn wide" id="create">Request subscription →</span></div>
+            </div>
+            <aside class="sum">
+              <p class="eyebrow" style="margin-bottom:10px">Your summary</p>
+              <div class="sr"><span>Plan</span><b id="sm-plan">Core</b></div>
+              <div class="sr"><span>Devices</span><b id="sm-dev">1</b></div>
+              <div class="sr"><span>Price per device</span><b id="sm-ppd">£6.99</b></div>
+              <div class="sr tot"><span>Monthly total</span><b id="sm-mon">£6.99</b></div><small>excluding VAT</small>
+              <div class="sr"><span>Devices, one-off</span><b id="sm-d1">£50.00</b></div>
+              <div class="sr"><span>Set-up fee, one-off</span><b>£100.00</b></div>
+              <div class="sr tot2"><span>One-off total</span><b id="sm-one">£150.00</b></div>
+              <div class="toast" data-at="7000" style="margin-top:12px"><span class="tick"></span>Request sent. Your Order Form is on its way.</div>
+            </aside>
+          </div></div>
+      </section>
+      <!-- 2 onboarding -->
+      <section class="scene" data-scene="1">
+        <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>admin.serv-up.com/getting-started</span></div>
+          <div class="portal">
+            <div class="side"><div class="lg">Serv-<span class="up">Up</span></div><p class="act">Getting started</p><p>Dashboard</p><p>Live requests</p><small>ADMINISTRATION</small><p>Team</p><p>Departments</p><p>Response targets</p></div>
+            <div class="main"><h3>Getting started</h3><p class="sub">Demo Venue · four quick steps</p><div class="prog"><i id="p2"></i></div>
+              <div class="check">
+                <div class="ck" data-ok="700"><span class="dot"></span><div><h5>Company details</h5><p>Demo Venue · billing contact added</p></div></div>
+                <div class="ck" data-ok="2600"><span class="dot"></span><div><h5>Invite your team</h5><div class="chips"><span class="chip av" data-at="1300"><i style="background:#86c454">JA</i>John Adams · Manager</span><span class="chip av" data-at="1700"><i style="background:#5fd6e6">SL</i>Sam Lee · Housekeeping</span><span class="chip av" data-at="2100"><i style="background:#f0c26a">AK</i>Ava Khan · Front of house</span></div></div></div>
+                <div class="ck" data-ok="4200"><span class="dot"></span><div><h5>Departments</h5><div class="chips"><span class="chip g" data-at="3000">Guest Services</span><span class="chip g" data-at="3250">Housekeeping</span><span class="chip g" data-at="3500">Food &amp; Beverage</span><span class="chip g" data-at="3750">Maintenance</span></div></div></div>
+                <div class="ck" data-ok="6000"><span class="dot"></span><div><h5>Response targets</h5><div class="sla"><span>Acknowledge within</span><div class="slider"><i id="sl-i"></i><b id="sl-b"></b></div><strong id="sl-v">0 min</strong></div><p>Not picked up in time? It escalates to a supervisor automatically.</p></div></div>
+              </div></div>
+          </div></div>
+      </section>
+      <!-- 3 tenancy -->
+      <section class="scene" data-scene="2">
+        <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>admin.serv-up.com/venues</span></div>
+          <div class="portal">
+            <div class="side"><div class="lg">Serv-<span class="up">Up</span></div><p>Dashboard</p><p>Live requests</p><small>GUEST EXPERIENCE</small><p>Service requests</p><p>Device menus</p><small>ADMINISTRATION</small><p class="act">Venues &amp; Outlets</p><p>Locations</p></div>
+            <div class="main"><h3>Venues &amp; Outlets</h3><p class="sub">Each device knows exactly where it is</p>
+              <div class="tree">
+                <div class="box"><h5>Venue</h5>
+                  <div class="node v" data-at="300">Demo Venue<small>Venue</small></div>
+                  <div class="node o" data-at="900">The Brasserie<small>Outlet</small></div>
+                  <div class="node o" data-at="1300">Rooftop Bar<small>Outlet</small></div>
+                  <div class="node o" data-at="1700">Meeting rooms<small>Outlet</small></div>
+                </div>
+                <div class="box"><h5>Locations · The Brasserie</h5><div class="locs" id="locs"></div>
+                  <div class="route"><h5 style="margin:6px 0 2px" data-at="4300">Routing</h5>
+                    <div class="rt" data-at="4600"><span>Bill Request</span><em>→</em><span>Food &amp; Beverage</span></div>
+                    <div class="rt" data-at="5000"><span>Trolley Collection</span><em>→</em><span>Housekeeping</span></div>
+                    <div class="rt" data-at="5400"><span>Assistance</span><em>→</em><span>Guest Services</span></div>
+                  </div></div>
+              </div></div>
+          </div></div>
+      </section>
+      <!-- 4 devices -->
+      <section class="scene" data-scene="svc">
+        <div class="win"><div class="win-bar"><i></i><i></i><i></i><span id="svc-url">admin.serv-up.com/service-requests</span></div>
+          <div class="portal">
+            <div class="side"><div class="lg">Serv-<span class="up">Up</span></div><p>Dashboard</p><p>Live requests</p><small>GUEST EXPERIENCE</small><p>Display order</p><p data-tab="0">Service requests</p><p data-tab="1">Device menus</p><p data-tab="2">QR codes</p><p>Courtesies</p><p>Lighting &amp; Temperature</p><small>ADMINISTRATION</small><p>Venues &amp; Outlets</p></div>
+            <div class="main">
+              <div class="tabs"><span data-tab="0">Service requests</span><span data-tab="1">Device menus</span><span data-tab="2">QR codes</span></div>
+              <div class="pane" data-pane="0"><p class="sub">What guests can ask for, who receives it and how fast</p>
+                <div class="srt"><div class="srh"><span>Request</span><span>Department</span><span>Target</span></div>
+                  <div class="srr" data-at="300"><b>Bill Request</b><span>Food &amp; Beverage</span><em>3 min</em></div>
+                  <div class="srr" data-at="600"><b>Trolley Collection</b><span>Housekeeping</span><em>10 min</em></div>
+                  <div class="srr" data-at="900"><b>Assistance</b><span>Guest Services</span><em>2 min</em></div>
+                  <div class="srr" data-at="1200"><b>Order &amp; Collect</b><span>Food &amp; Beverage</span><em>5 min</em></div>
+                  <div class="srr newr" id="srnew"><b>Fresh Towels</b><span>Housekeeping</span><em>8 min</em></div></div>
+                <div class="go"><span class="fakebtn sm" id="addreq">+ New service request</span></div></div>
+              <div class="pane" data-pane="1"><p class="sub">Choose and order the menus each device shows</p>
+                <div class="dm"><div class="dml" id="dml">
+                  <div class="dmr"><i>⋮⋮</i>Bill Request<span class="sw on"></span></div>
+                  <div class="dmr"><i>⋮⋮</i>Trolley Collection<span class="sw on"></span></div>
+                  <div class="dmr"><i>⋮⋮</i>Wine Menu<span class="sw on"></span></div>
+                  <div class="dmr" id="dm-wo"><i>⋮⋮</i>What's On<span class="sw"></span></div></div>
+                  <div class="dev mini" id="devm"><img class="bz" src="hiw/bezel.webp" alt=""><div class="scr"><img id="dmimg" src="hiw/bg10.webp" alt=""><div class="ui" id="dmui"></div></div></div></div></div>
+              <div class="pane" data-pane="2"><p class="sub">QR codes guests scan with their own phone</p>
+                <div class="qrs">
+                  <div class="qc"><div class="qi" id="q1"></div><b>Wine list</b><small>Opens your menu</small></div>
+                  <div class="qc"><div class="qi" id="q2"></div><b>Wi-Fi</b><small>Join the guest network</small></div>
+                  <div class="qc"><div class="qi" id="q3"></div><b>What's On</b><small>Events this week</small></div>
+                </div>
+                <div class="tog on" style="margin-top:12px">Show on devices between requests<span class="sw"></span></div></div>
+            </div>
+          </div></div>
+      </section>
+      <section class="scene" data-scene="3">
+        <div class="s4">
+          <div><div class="dev" id="dev4"><img class="bz" src="hiw/bezel.webp" alt=""><div class="scr"><img id="d4img" src="hiw/bg10.webp" alt="" style="opacity:0"><div class="ui" id="d4ui"></div></div></div><p style="text-align:center;margin:10px 0 0" id="d4st"></p></div>
+          <div class="phwrap s4ph"><div class="phone" id="ph4"><span class="nt"></span><div class="sb"><span>9:41</span><i></i></div><div class="ps" id="ps4"></div></div></div>
+        </div>
+      </section>
+      <!-- 5 live -->
+      <section class="scene" data-scene="4">
+        <div class="live" id="live">
+          <div class="col c-dev"><h6><span>Table 12 · The Brasserie</span></h6>
+            <div class="dev" id="dev5"><img class="bz" id="bz5" src="hiw/bezel.webp" alt=""><i class="hit" id="hit5" aria-hidden="true"></i><div class="scr"><img id="d5img" alt=""><div class="ui" id="d5ui"></div><div class="dots" id="d5dots"></div></div></div>
+            <div class="devnav"><button type="button" id="d5prev" aria-label="Previous menu">‹</button><button type="button" id="d5next" aria-label="Next menu">›</button></div>
+          </div>
+          <div class="col c-dash"><h6><span>Live dashboard</span><span class="online"><i></i>Live</span></h6>
+            <div class="board" id="board"><div class="bh"><b>Live requests</b><div class="stats"><span><strong id="st-open">2</strong>open</span><span><strong id="st-ack">0:41</strong>avg. ack</span></div></div></div>
+          </div>
+          <div class="col c-app"><h6><span>Staff app</span></h6>
+            <div class="phwrap"><div class="phone" id="phone"><span class="nt"></span><div class="sb"><span>9:41</span><i></i></div><div class="ah"><b>Service requests</b><span><i></i>Live</span></div><div id="applist" style="display:grid;gap:7px"></div></div>
+              <div class="watch" id="watch"><div id="wface"><span class="idle">No new requests</span></div></div></div>
+          </div>
+        </div>
+        <div class="timeline" id="tline"><span class="tl" data-k="tap">Guest requests</span><span class="tl" data-k="route">Routed to the right team</span><span class="tl" data-k="alert">iPhone and Apple Watch alert</span><span class="tl" data-k="ack">Picked up</span><span class="tl" data-k="done">Completed and signed off</span></div>
+        <div class="again" id="again" hidden><button type="button" class="pill-btn" id="againb">Try another request</button></div>
+      </section>
+      <span class="cursor" id="cur"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z" fill="#fff" stroke="#121a22" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+    </div>
+  </div>
+</main>
+
+<section class="cta"><div class="wrap">
+  <p class="eyebrow">Free 21-day trial</p>
+  <h2>See it working in your own venue</h2>
+  <p>We set up a zone with up to five devices, free of charge, so you can see every request timed and measured before you decide.</p>
+  <div class="btns"><a class="pill-btn pri" href="index.html#sales">Book a demo</a><a class="pill-btn" href="index.html#plans">See plans</a></div>
+</div></section>
+<footer><div class="wrap">© 2026 Open Rainbow Ltd trading as Serv-Up.</div></footer>
+
+<script>
+(()=>{
+const COPY=[
+ {h:'Choose a plan and subscribe',p:'Pick your plan and number of devices, add your business details and request your subscription. We confirm everything in your Order Form before anything is charged.',l:['Core, Plus or Pro, billed per device each month','Live summary of monthly and one-off costs','Not sure yet? Start with a free 21-day trial']},
+ {h:'Onboard your team',p:'A short guided checklist gets your business ready. Invite your staff, set up departments and decide how quickly each request should be picked up.',l:['Invite managers and staff to the iPhone and Apple Watch app','Departments such as Housekeeping or Food & Beverage','Response targets with automatic escalation']},
+ {h:'Set up your venue',p:'Add your venue and its outlets, then the locations inside them: tables, rooms, meeting rooms or seats. Each request type is routed to the right department.',l:['Venues & Outlets, for example a restaurant and a bar','Locations such as Table 12 or Room 214','Routing rules, so nobody has to relay a request']},
+ {h:'Set up your services',p:'Decide what guests can ask for and what each device shows. Set up service requests with their department and target time, choose and order your device menus, and add QR codes guests can scan with their own phone.',l:['Service requests routed to the right department','Device menus chosen and ordered for each device','QR codes for menus, Wi-Fi and events']},
+ {h:'Add your devices',p:'Power on a device and it shows a setup QR code. Open the Serv-Up staff app, choose Set up device and scan the code. The device joins your venue straight away, ready for its location and menus.',l:['Scan to add: no codes to type','Added to the right venue from the app','Assign location and device menus from your dashboard']},
+ {h:'Go live',p:'A guest chooses a request and sends it, or scans a QR code for menus. Requests are routed straight to the right team, appears on the live dashboard and alerts staff on iPhone and Apple Watch. Every step is timed.',l:['No switchboard and no middleman','Staff pick up and complete from their phone','Every request timed and signed off'],live:true}
+];
+const DUR=[8200,8000,7600,9200,8200,0];
+const MENUS=[
+ {k:'SERVICES',n:'Bill Request',a:'REQUEST',bg:'bg10',dep:'Food & Beverage',lbl:'Card machine requested'},
+ {k:'SERVICES',n:'Trolley Collection',a:'REQUEST',bg:'bg1',dep:'Housekeeping',lbl:'Collect dining trolley'},
+ {k:'SERVICES',n:'Order & Collect',a:'REQUEST',bg:'bg4',dep:'Food & Beverage',lbl:'Order ready to collect'},
+ {k:'SERVICES',n:'Assistance',a:'REQUEST',bg:'bg8',dep:'Guest Services',lbl:'Guest needs assistance'},
+ {k:'DINING',n:'Reservations',a:'SCAN QR',bg:'bg0',qr:1},
+ {k:'INFORMATION',n:'Guest Directory',a:'SCAN QR',bg:'bg11',qr:1},
+ {k:'EVENTS',n:'What\'s On',a:'SCAN QR',bg:'bg9',qr:1}
+];
+function qr(sd){const N=25,c=[];let seed=sd||7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;const fin=(x,y)=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++){const e=i==0||i==6||j==0||j==6||(i>1&&i<5&&j>1&&j<5);if(e)c.push(`<rect x="${x+i}" y="${y+j}" width="1" height="1"/>`)}};fin(0,0);fin(N-7,0);fin(0,N-7);for(let i=0;i<N;i++)for(let j=0;j<N;j++){if((i<8&&j<8)||(i>N-9&&j<8)||(i<8&&j>N-9))continue;if(r()<.48)c.push(`<rect x="${i}" y="${j}" width="1" height="1"/>`)}return `<svg class="qr" viewBox="-2 -2 ${N+4} ${N+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${N+4}" height="${N+4}" fill="#fff"/><g fill="#111">${c.join('')}</g></svg>`}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G=[[0],[1,2],[3,4],[5]],SG=i=>G.findIndex(g=>g.includes(i));
+const steps=$$('#steps button'),scenes=$$('.scene'),copy=$('#copy'),cur=$('#cur'),stage=$('#stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let idx=0,timers=[],playing=!reduce,barAnim=null;
+const T=(ms,f)=>timers.push(setTimeout(f,reduce?0:ms));
+const clear=()=>{timers.forEach(clearTimeout);timers=[];if(barAnim)barAnim.cancel()};
+function moveCursor(el,click,dx=.5,dy=.6){if(!el)return;const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();cur.classList.add('show');cur.style.left=(r.left-s.left+r.width*dx)+'px';cur.style.top=(r.top-s.top+r.height*dy)+'px';if(click)setTimeout(()=>{cur.classList.remove('clk');void cur.offsetWidth;cur.classList.add('clk')},780)}
+function typeInto(el,at){const txt=el.dataset.type;el.textContent='';T(at,()=>{$$('.fld div').forEach(d=>d.classList.remove('focus','caret'));el.classList.add('focus','caret');let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(iv)},reduce?0:45);timers.push(iv)})}
+function reset(sc){sc.querySelectorAll('[data-at]').forEach(e=>e.classList.remove('in'));sc.querySelectorAll('.ck').forEach(e=>e.classList.remove('ok'));sc.querySelectorAll('.tog').forEach(e=>e.classList.remove('on'));sc.querySelectorAll('.plan').forEach(e=>e.classList.remove('sel'));sc.querySelectorAll('.fld div').forEach(e=>{e.textContent='';e.classList.remove('focus','caret')});cur.classList.remove('show')}
+function renderCopy(i){const c=COPY[i];copy.className='copy'+(c.live?' islive':'');copy.innerHTML=`<p class="eyebrow">Step ${SG(i)+1} of 4</p><h2>${c.h}</h2><p>${c.p}</p><ul>${c.l.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tryhint"><strong>Your turn:</strong> drag the bezel round (or use the arrows) to choose, then press Request on the device, or Scan QR to open a menu. Then pick it up on the phone or the Apple Watch.</div>`}
+const run=[
+ sc=>{const plus=sc.querySelector('[data-plan=plus]'),core=sc.querySelector('[data-plan=core]');core.classList.add('sel');
+   const P={core:6.99,plus:9.99,pro:11.99};let plan='core',n=1;const g=v=>'£'+v.toFixed(2);
+   const upd=()=>{$('#sm-plan').textContent=plan[0].toUpperCase()+plan.slice(1);$('#sm-dev').textContent=n;$('#nd').textContent=n;$('#sm-ppd').textContent=g(P[plan]);$('#sm-mon').textContent=g(P[plan]*n);$('#sm-d1').textContent=g(50*n);$('#sm-one').textContent=g(50*n+100)};upd();
+   T(300,()=>moveCursor(plus,true));T(1100,()=>{core.classList.remove('sel');plus.classList.add('sel');plan='plus';upd()});
+   T(1500,()=>moveCursor($('#ndp'),true));for(let k=0;k<4;k++)T(2300+k*280,()=>{n++;upd();const b=$('#ndp');b.classList.add('press');setTimeout(()=>b.classList.remove('press'),120)});
+   const f=sc.querySelectorAll('.fld div');T(3500,()=>cur.classList.remove('show'));typeInto(f[0],3500);typeInto(f[1],4100);typeInto(f[2],4700);typeInto(f[3],5200);
+   T(6000,()=>{f.forEach(d=>d.classList.remove('focus','caret'));moveCursor($('#create'),true,.5,.5)});T(6800,()=>{$('#create').classList.add('press');setTimeout(()=>$('#create').classList.remove('press'),180)})},
+ sc=>{const p=$('#p2');p.style.width='0';const sl=()=>{$('#sl-i').style.width='0';$('#sl-b').style.left='0';$('#sl-v').textContent='0 min'};sl();
+   sc.querySelectorAll('.ck').forEach((c,k)=>T(+c.dataset.ok,()=>{c.classList.add('ok');p.style.width=((k+1)*25)+'%'}));
+   T(4700,()=>{$('#sl-i').style.width='40%';$('#sl-b').style.left='40%';let v=0;const iv=setInterval(()=>{v++;$('#sl-v').textContent=v+' min';if(v>=2)clearInterval(iv)},400);timers.push(iv)})},
+ sc=>{const L=$('#locs');L.innerHTML='';for(let n=1;n<=12;n++){const e=document.createElement('span');e.className='loc'+(n===12?' hl':'');e.textContent='Table '+n;e.dataset.at=1;L.appendChild(e);T(2000+n*150,()=>e.classList.add('in'))}},
+ sc=>{const tabs=[...sc.querySelectorAll('[data-tab]')],panes=[...sc.querySelectorAll('[data-pane]')],url=$('#svc-url'),U=['service-requests','device-menus','qr-codes'];
+   const show=t=>{tabs.forEach(e=>e.classList.toggle('act',+e.dataset.tab===t));panes.forEach(e=>e.classList.toggle('on',+e.dataset.pane===t));url.textContent='admin.serv-up.com/'+U[t]};show(0);
+   const nr=$('#srnew');nr.classList.remove('in');T(1700,()=>moveCursor($('#addreq'),true,.5,.5));T(2500,()=>{nr.classList.add('in');cur.classList.remove('show')});
+   const M=[['SERVICES','Bill Request','REQUEST','bg10'],['SERVICES','Trolley Collection','REQUEST','bg1'],['MENU','Wine Menu','VIEW MENU','bg0'],['SCAN',"What's On",'SCAN QR','bg9']];
+   const dm=k=>{const x=M[k];$('#dmimg').src='hiw/'+x[3]+'.webp';$('#dmui').innerHTML=`<span class="k">${x[0]}</span><span class="n">${x[1]}</span><span class="p">${x[2]}</span>`;$$('#dml .dmr').forEach((r,j)=>r.classList.toggle('hl',j===k))};
+   const wo=$('#dm-wo .sw');wo.classList.remove('on');
+   T(3200,()=>{show(1);dm(0)});T(4000,()=>dm(1));T(4700,()=>dm(2));T(5300,()=>moveCursor(wo,true,.5,.5));T(6100,()=>{wo.classList.add('on');dm(3);cur.classList.remove('show')});
+   T(6800,()=>{show(2);['#q1','#q2','#q3'].forEach((q,j)=>{$(q).innerHTML=qr(11+j*97)});sc.querySelectorAll('.qc').forEach((c,j)=>{c.style.opacity=0;setTimeout(()=>{c.style.transition='opacity .4s';c.style.opacity=1},150+j*250)})});T(7900,()=>sc.querySelector('.tog').classList.add('on'))},
+ sc=>{const ui=$('#d4ui'),img=$('#d4img'),st=$('#d4st'),ps=$('#ps4');img.style.opacity=0;$('#dev4 .bz').style.transform='rotate(0deg)';
+   ui.innerHTML='<span class="t" style="opacity:1;letter-spacing:.06em;font-size:3.6cqw">Scan in Serv-Up</span>'+qr()+'<span class="closeb">Close</span>';
+   st.innerHTML='<span class="online" style="color:#93a1ad"><i style="background:#93a1ad;box-shadow:none"></i>Powered on · waiting to be added</span>';
+   const home=()=>`<div class="ap-top"><span class="hb">☰</span><div><b>Serv-Up</b><small>Demo Venue</small></div><em>On shift</em></div><div class="ah"><b>Service requests</b><span><i></i>Live</span></div><p class="empty">No waiting or picked-up requests right now.</p>`;
+   ps.innerHTML=home();
+   T(900,()=>{ps.insertAdjacentHTML('beforeend','<div class="menu" id="m4"><p class="mi dim">Your shift</p><p class="mi">▶ Go on shift</p><hr><p class="mi" id="m4s">⌗ Set up device</p><p class="mi">▦ Switch tenancy</p><p class="mi">◉ Account</p><p class="mi">🔔 Notifications</p><hr><p class="mi red">⇥ Sign out</p></div>')});
+   T(1300,()=>moveCursor($('#m4s'),true,.3,.5));T(2200,()=>{$('#m4s').classList.add('hl')});
+   T(2500,()=>{ps.innerHTML=`<div class="sheet"><span class="done">Done</span><h4>Set up device</h4><p class="sec">Tenancy</p><div class="grp"><div class="row"><span>Selected tenancy</span><em>Demo Venue ⌃</em></div></div><p class="sec">Device onboarding</p><div class="grp"><div class="row"><span>Tenancy</span><em>Demo Venue</em></div><div class="row tx">Power on the device and scan its setup QR.</div><div class="row bl" id="scanb">⌗ Scan device QR</div><div class="row tx">Scan the QR displayed on your device.</div></div></div>`;cur.classList.remove('show')});
+   T(3300,()=>moveCursor($('#scanb'),true,.35,.5));T(4100,()=>$('#scanb').classList.add('hl'));
+   T(4400,()=>{cur.classList.remove('show');ps.innerHTML=`<div class="cam"><p>Point at the QR on the device</p><div class="vf">${qr()}<i class="scanl"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div></div>`});
+   T(6000,()=>{ps.innerHTML=`<div class="added"><span class="tick big"></span><h4>Device added</h4><p>Demo Venue</p><small>Assign its location and menus from your dashboard.</small></div>`;
+     img.style.opacity=1;ui.innerHTML='<span class="k">SERVICES</span><span class="n">Bill Request</span><span class="t">TAP TO SELECT</span><span class="p">REQUEST</span>';$('#dev4 .bz').style.transform='rotate(60deg)';
+     st.innerHTML='<span class="online"><i></i>Online · Demo Venue</span>'})},
+ ()=>{cur.classList.remove('show');live.reset();T(1800,()=>live.hint())}
+];
+function go(i,auto){clear();idx=i;const gi=SG(i),grp=G[gi],pos=grp.indexOf(i),f0=pos/grp.length*100,f1=(pos+1)/grp.length*100;steps.forEach((b,k)=>{b.classList.toggle('on',k===gi);b.classList.toggle('done',k<gi);b.querySelector('.bar').style.width=k<gi?'100%':k===gi?f0+'%':'0'});
+ scenes.forEach((s,k)=>s.classList.toggle('on',k===i));document.querySelector('.stagewrap').classList.toggle('wide',i===5);renderCopy(i);const sc=scenes[i];reset(sc);
+ sc.querySelectorAll('[data-at]').forEach(e=>T(+e.dataset.at,()=>e.classList.add('in')));
+ requestAnimationFrame(()=>{run[i](sc);
+ if(DUR[i]&&playing){const bar=steps[gi].querySelector('.bar');barAnim=bar.animate([{width:f0+'%'},{width:f1+'%'}],{duration:DUR[i],fill:'forwards'});T(DUR[i],()=>go(i+1,true))}else if(DUR[i]){steps[gi].querySelector('.bar').style.width=f1+'%'}});
+ if(!auto&&window.innerWidth<760)steps[gi].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+steps.forEach((b,k)=>b.addEventListener('click',()=>go(G[k][0])));
+$('#replay').onclick=()=>go(idx);
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'❚❚ Pause':'▶ Play';go(idx)};
+if(!playing)$('#play').textContent='▶ Play';
+
+/* ---------- live demo ---------- */
+const live=(()=>{let m=0,ang=0,busy=false,t0=0,tick=null,seq=0;
+ const ui=$('#d5ui'),img=$('#d5img'),dots=$('#d5dots'),board=$('#board'),list=$('#applist'),watch=$('#watch'),wface=$('#wface'),bz=$('#bz5');
+ const base=[{loc:'Room',num:'214',n:'Fresh Towels',s:'ack',t:96,dep:'Housekeeping',who:'Sam Lee'},{loc:'Table',num:'4',n:'Order & Collect',s:'wait',t:58,dep:'Food & Beverage'}];
+ const fmt=s=>(s>=60?Math.floor(s/60)+'m ':'')+(s%60)+'s';
+ function screen(){const x=MENUS[m];img.src='hiw/'+x.bg+'.webp';ui.innerHTML=`<span class="k">${x.k}</span><span class="n">${x.n}</span><span class="t">TAP TO SELECT</span><button type="button" class="p" id="reqbtn">${x.a}</button>`;dots.innerHTML=MENUS.map((_,k)=>`<i class="${k===m?'on':''}"></i>`).join('');$('#reqbtn').onclick=send}
+ let ac=null,nb=null;const CK='data:audio/wav;base64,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EwAEAP7/JgD7/+H/+//3//P/DQD///H/+P8AABYACgAPABIA6P/8/yEA9P///wIA1P8AAP//5f8dAPf/yP8lAAUA7f81AN//+P8aAPH/GgDz/wUAHQDU/wEALgDy//n/CwDu//f/5v/n/wIA//8LABUA/P/9//7/+P8OAA4AFwACAPr/GwDp/+7/EwDm//L/GQDz//r/FwD3/wQABQD2/xMA6v/b/xEAAgD0/wYA8/8CAAQA6v8OAPr/+f8pAPj//f8nAAIADAASAPH/DAD+//D/CwDz//r/CQDy/wEA9//y/xIA9v/4/wkA9P8NAPz/6/8GAPn/BwAWAP//AwD6//H/EAD+//T/DgD6/wkACgD4/wkABwD///3/8//s//r////q//v/AAD1/wsAAADu/wAAEwAPAAAAEQAJAPL/BwAMAPz/9v8CAAkA//8EAAQA9f/4////BgAAAP7/FwASAAMAAAAAAAQA9f8AAPz/8v8NAPr/8f///+z/+P8AAPj/CAALAPr/CAAMAP//BQAOAAgA/P8FAAQA8/8CAAAA+/8EAP///P/9//3/+/8HAA8A/f/6/wAA8v/5/wQA/P8GAAMA+f8IAP7/8P8AAAcABgAKAAEA/v8BAAAAAgAGAAoABgADAP//AAAIAP7////+//X/AwAJAAgABQD//wEA+f/7/wQA8//5/wYA/P8AAAYA/P///wUA+v/6//7/+P/8//v/AQADAP7/AAAAAAQAAwACAAgAAAAAAAcAAAAEAAcAAAD7//7/AAD5//z/+P/1/wAA9v/+/wAAAAAKAAAAAwAKAAwAAwACAAgA/v/+/wEA/v/8//P/8//5//T/9v/+//j//v8AAP//CAAAAAYAEwAFAAcADAAAAP3/BgAKAPz//f8BAPz/AwD///X/+//7//r///8AAPr//v/9//7/CAD+/wEABgD//wQAAQAAAAAAAAAGAAMAAgAEAAEAAwADAAIAAwAAAAAAAgD9//3/AQD9//j/AAD///v/AQD+//z/AAAAAP//AAAAAAAA///9/wIAAgD+/wIAAQD//wMABAAAAAEABQAFAAAAAAAAAP7///////3///////3/AAD///7/AQD//wAAAgD+////AwAAAP////8AAAEA//8AAAEAAQACAAAAAQABAAAAAAAAAAAAAwACAP3//v8CAAEA//8AAAEAAQAAAP//AAD+//3//v///wAAAAAAAP//AAAAAAEA/////wIAAgAAAAAAAQABAAMAAQD//wAA//8AAAAAAAAAAP////////////8BAAIAAAABAAEA//8AAAAAAAAAAAAAAAAAAAAAAAD/////AAAAAAAAAQABAAEAAAAAAAAAAAAAAAAAAAD//wIAAQD//wAAAAAAAAAAAAABAP//AAABAAAAAAD//wAAAAD//wAAAQD+/wAAAQAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAP//AAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAD//wAAAAAAAAAAAAAAAAAA//8AAAEAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+ function clk(k){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();const bin=atob(CK.split(',')[1]),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);ac.decodeAudioData(u.buffer,x=>{nb=x},()=>{})}if(ac.state==='suspended')ac.resume();if(!nb)return;const src=ac.createBufferSource();src.buffer=nb;const g=ac.createGain();g.gain.value=k>1?1:.55;src.connect(g).connect(ac.destination);src.start()}catch(_){}}
+ function turn(d,spin=true){if(busy)return;m=(m+d+MENUS.length)%MENUS.length;if(spin){ang+=d*60;bz.style.transform=`rotate(${ang}deg)`;clk(2)}screen()}
+ (()=>{const hit=$('#hit5'),pz=$('#dev5');let a0=null,acc=0,tk=0;const at=e=>{const r=pz.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+  hit.addEventListener('pointerdown',e=>{a0=at(e);acc=0;tk=0;bz.style.transition='none';hit.classList.add('grab');clk(1);try{hit.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  hit.addEventListener('pointermove',e=>{if(a0===null)return;const a=at(e);let da=a-a0;if(da>180)da-=360;if(da<-180)da+=360;a0=a;ang+=da;acc+=da;tk+=da;bz.style.transform=`rotate(${ang}deg)`;
+   while(Math.abs(tk)>=15){tk-=Math.sign(tk)*15;if(Math.abs(acc)<28)clk(1)}
+   while(acc>=30){acc-=30;if(!busy){clk(2);turn(1,false)}}while(acc<=-30){acc+=30;if(!busy){clk(2);turn(-1,false)}}});
+  const end=()=>{if(a0===null)return;a0=null;hit.classList.remove('grab');bz.style.transition=''};hit.addEventListener('pointerup',end);hit.addEventListener('pointercancel',end);
+  hit.addEventListener('wheel',e=>{e.preventDefault();turn(e.deltaY>0?1:-1)},{passive:false})})();
+ function rqHTML(r,id){return `<article class="rq ${r.s}" id="${id}"><div class="lc">${r.loc}<big>${r.num}</big></div><div><h4>${r.n} <span class="tg ${r.s==='ack'?'a':r.s==='done'?'d':''}">${r.s==='ack'?'Acknowledged':r.s==='done'?'Completed':'Waiting'}</span></h4><p>${r.dep} · <span class="tm" data-t="${r.t}">${fmt(r.t)} ago</span></p></div><span class="bt">${r.s==='ack'?'Complete':'Pick up'}</span></article>`}
+ function acHTML(r,id){return `<div class="ac ${r.s==='ack'?'ok':''}" id="${id}"><div class="at"><em>${r.loc} ${r.num}</em><b>${r.n}</b></div><div class="as"><span><i></i>${r.s==='ack'?'Picked up':'Waiting'}</span><small class="tm2" data-t="${r.t}">${fmt(r.t)} ago</small></div>${r.who?`<p>Handled by ${r.who}</p>`:''}<div class="ab">${r.s==='ack'?'<button class="pk">Complete</button>':'<button class="pk">Pickup</button><button class="cx">Cancel</button>'}</div></div>`}
+ function reset(){busy=false;m=0;ang=0;bz.style.transform='rotate(0deg)';screen();clearInterval(tick);
+  board.querySelectorAll('.rq').forEach(e=>e.remove());list.innerHTML='';base.forEach((r,k)=>{board.insertAdjacentHTML('beforeend',rqHTML(r,'b'+k));list.insertAdjacentHTML('beforeend',acHTML(r,'a'+k))});
+  wface.innerHTML='<span class="idle">No new requests</span>';$('#st-open').textContent='2';$$('#tline .tl').forEach(e=>e.classList.remove('on'));$('#again').hidden=true;t0=Date.now();
+  tick=setInterval(()=>{const d=Math.floor((Date.now()-t0)/1000);$$('#board .tm,#applist .tm2').forEach(e=>{if(e.dataset.stop)return;const v=e.dataset.start?Math.floor((Date.now()-e.dataset.start)/1000):+e.dataset.t+d;e.textContent=fmt(v)+' ago'})},1000)}
+ function hint(){const b=$('#reqbtn');if(b&&!busy)b.classList.add('pulse')}
+ const tl=k=>$(`#tline [data-k=${k}]`).classList.add('on');
+ function packet(fromEl,toEl,cb){if(window.innerWidth<1080||reduce){cb();return}const s=stage.getBoundingClientRect(),a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();const p=document.createElement('span');p.className='packet';p.style.left=(a.left-s.left+a.width/2-7)+'px';p.style.top=(a.top-s.top+a.height/2-7)+'px';stage.appendChild(p);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.left=(b.left-s.left+b.width/2-7)+'px';p.style.top=(b.top-s.top+40)+'px'}));setTimeout(()=>{p.style.opacity=0;cb();setTimeout(()=>p.remove(),300)},720)}
+ let qtok=0;function showQR(){const x=MENUS[m],tk=++qtok;busy=true;$('#reqbtn').classList.remove('pulse');img.style.filter='brightness(.3)';dots.classList.add('hide');ui.innerHTML=`<span class="k">${x.n.toUpperCase()}</span><div class="dqr">${qr(31+m*17)}</div><span class="msg qm">Scan with your phone camera</span><button type="button" class="p" id="qrclose">CLOSE</button>`;const done=()=>{if(tk!==qtok)return;qtok++;busy=false;img.style.filter='';dots.classList.remove('hide');screen()};$('#qrclose').onclick=done;setTimeout(done,10000)}
+ function send(){if(busy)return;if(MENUS[m].qr){showQR();return}busy=true;const x=MENUS[m];$('#reqbtn').classList.remove('pulse');img.style.filter='brightness(.4)';dots.classList.add('hide');
+  ui.innerHTML=`<span class="k">CONFIRM</span><span class="n" style="font-size:7cqw">${x.n}</span><span class="msg">Send this request to the team?</span><span class="cfrow"><button type="button" class="cfx" id="cfx">CANCEL</button><button type="button" class="p pulse" id="cfbtn">CONFIRM</button></span>`;
+  $('#cfbtn').onclick=dispatch;$('#cfx').onclick=()=>{busy=false;img.style.filter='';dots.classList.remove('hide');screen()}}
+ function dispatch(){img.style.filter='';dots.classList.remove('hide');const x=MENUS[m],id=++seq,start=Date.now();tl('tap');
+  ui.innerHTML='<span class="sent"><span class="ok" style="display:block"></span></span><span class="k" style="margin-top:2cqw">SENT</span><span class="msg">Your request is on its way</span>';
+  const r={loc:'Table',num:'12',n:x.n,s:'wait',t:0,dep:x.dep};
+  setTimeout(()=>{tl('route');packet($('#dev5'),board,()=>{board.querySelector('.bh').insertAdjacentHTML('afterend',rqHTML(r,'bn'+id));const rqs=board.querySelectorAll('.rq');if(rqs.length>4)rqs[rqs.length-1].remove();const card=$('#bn'+id);card.classList.add('new');card.querySelector('.tm').dataset.start=start;card.querySelector('.tm').textContent='0s ago';$('#st-open').textContent='3'})},500);
+  setTimeout(()=>{packet($('#dev5'),$('#phone'),()=>{tl('alert');list.insertAdjacentHTML('afterbegin',acHTML(r,'an'+id));while(list.children.length>3)list.lastElementChild.remove();const ac=$('#an'+id);ac.classList.add('new');
+   wface.innerHTML=`<b>Table 12</b><small>${x.n}</small><span class="wbtn" id="wpk" role="button" tabindex="0">Pickup</span>`;$('#wpk').onclick=()=>pickup(r,id,start);watch.classList.remove('buzz');void watch.offsetWidth;watch.classList.add('buzz');
+   const t2=ac.querySelector('.tm2');t2.dataset.start=start;t2.textContent=fmt(Math.floor((Date.now()-start)/1000))+' ago';
+   ac.querySelector('.pk').onclick=()=>pickup(r,id,start);ac.querySelector('.cx').onclick=()=>pickup(r,id,start);
+   ac.querySelector('.pk').classList.add('pulse');
+   autoT=setTimeout(()=>pickup(r,id,start),4200)})},1100)}
+ let autoT=null;
+ function pickup(r,id,start){clearTimeout(autoT);const ac=$('#an'+id);if(!ac||ac.classList.contains('ok'))return;tl('ack');const sec=Math.max(1,Math.round((Date.now()-start)/1000));
+  ac.classList.add('ok');ac.querySelector('.as span').innerHTML='<i></i>Picked up';ac.querySelector('.ab').innerHTML='<button class="pk">Complete</button>';ac.querySelector('.as').insertAdjacentHTML('afterend','<p>Handled by John Adams</p>');
+  const bc=$('#bn'+id);bc.classList.remove('wait','new');bc.classList.add('ack');bc.querySelector('.tg').className='tg a';bc.querySelector('.tg').textContent='Acknowledged';bc.querySelector('.bt').textContent='Complete';
+  bc.querySelector('.tm').dataset.stop=1;bc.querySelector('.tm').textContent='picked up in '+fmt(sec);
+  wface.innerHTML='<b>Picked up</b><small>Table 12</small><span class="wbtn" id="wcp" role="button" tabindex="0">Complete</span>';$('#wcp').onclick=()=>complete(id);
+  ui.innerHTML='<span class="sent"><span class="ok" style="display:block"></span></span><span class="k" style="margin-top:2cqw">ON ITS WAY</span><span class="msg">A team member is coming to you</span>';
+  ac.querySelector('.pk').onclick=()=>complete(id);autoT=setTimeout(()=>complete(id),3800)}
+ function complete(id){clearTimeout(autoT);const ac=$('#an'+id);if(!ac||ac.classList.contains('cl'))return;tl('done');ac.classList.add('cl');ac.querySelector('.ab').innerHTML='<small style="color:#30d158;font-size:.58rem">Completed · note added</small>';
+  const bc=$('#bn'+id);bc.classList.remove('ack');bc.classList.add('done');bc.querySelector('.tg').className='tg d';bc.querySelector('.tg').textContent='Completed';bc.querySelector('.bt').textContent='Closed';$('#st-open').textContent='2';
+  wface.innerHTML='<span class="idle">No new requests</span>';setTimeout(()=>{busy=false;screen();$('#again').hidden=false},1600)}
+ $('#d5prev').onclick=()=>turn(-1);$('#d5next').onclick=()=>turn(1);
+ $('#againb').onclick=()=>{$$('#tline .tl').forEach(e=>e.classList.remove('on'));$('#again').hidden=true;turn(1);hint()};
+ let sx=null;$('#dev5').addEventListener('pointerdown',e=>{sx=e.target.id==='hit5'?null:e.clientX});$('#dev5').addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>30)turn(e.clientX<sx?1:-1);sx=null});
+ return {reset,hint}})();
+
+const start=(location.hash.match(/step-(\d)/)||[])[1];
+const EMB=document.body.classList.contains('embed');
+go(EMB?5:(start?Math.min(5,Math.max(0,start-1)):0));
+if(EMB&&parent!==window){const post=()=>parent.postMessage({suHiwH:Math.ceil(document.querySelector('.stage').getBoundingClientRect().height)},'*');new ResizeObserver(post).observe(document.querySelector('.stage'));addEventListener('load',post);setTimeout(post,600)}
+})();
+</script>
+</body></html>
