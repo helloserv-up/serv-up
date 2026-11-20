@@ -361,7 +361,7 @@ body.embed .stagewrap{padding-bottom:0!important;display:block!important}
                 </div>
                 <div class="box"><h5>Locations · The Brasserie</h5><div class="locs" id="locs"></div>
                   <div class="route"><h5 style="margin:6px 0 2px" data-at="4300">Routing</h5>
-                    <div class="rt" data-at="4600"><span>Bill Request</span><em>→</em><span>Food &amp; Beverage</span></div>
+                    <div class="rt" data-at="4600"><span>Bill Please</span><em>→</em><span>Food &amp; Beverage</span></div>
                     <div class="rt" data-at="5000"><span>Trolley Collection</span><em>→</em><span>Housekeeping</span></div>
                     <div class="rt" data-at="5400"><span>Assistance</span><em>→</em><span>Guest Services</span></div>
                   </div></div>
@@ -377,7 +377,7 @@ body.embed .stagewrap{padding-bottom:0!important;display:block!important}
               <div class="tabs"><span data-tab="0">Service requests</span><span data-tab="1">Device menus</span><span data-tab="2">QR codes</span></div>
               <div class="pane" data-pane="0"><p class="sub">What guests can ask for, who receives it and how fast</p>
                 <div class="srt"><div class="srh"><span>Request</span><span>Department</span><span>Target</span></div>
-                  <div class="srr" data-at="300"><b>Bill Request</b><span>Food &amp; Beverage</span><em>3 min</em></div>
+                  <div class="srr" data-at="300"><b>Bill Please</b><span>Food &amp; Beverage</span><em>3 min</em></div>
                   <div class="srr" data-at="600"><b>Trolley Collection</b><span>Housekeeping</span><em>10 min</em></div>
                   <div class="srr" data-at="900"><b>Assistance</b><span>Guest Services</span><em>2 min</em></div>
                   <div class="srr" data-at="1200"><b>Order &amp; Collect</b><span>Food &amp; Beverage</span><em>5 min</em></div>
@@ -385,7 +385,7 @@ body.embed .stagewrap{padding-bottom:0!important;display:block!important}
                 <div class="go"><span class="fakebtn sm" id="addreq">+ New service request</span></div></div>
               <div class="pane" data-pane="1"><p class="sub">Choose and order the menus each device shows</p>
                 <div class="dm"><div class="dml" id="dml">
-                  <div class="dmr"><i>⋮⋮</i>Bill Request<span class="sw on"></span></div>
+                  <div class="dmr"><i>⋮⋮</i>Bill Please<span class="sw on"></span></div>
                   <div class="dmr"><i>⋮⋮</i>Trolley Collection<span class="sw on"></span></div>
                   <div class="dmr"><i>⋮⋮</i>Wine Menu<span class="sw on"></span></div>
                   <div class="dmr" id="dm-wo"><i>⋮⋮</i>What's On<span class="sw"></span></div></div>
@@ -449,7 +449,7 @@ const COPY=[
 ];
 const DUR=[8200,8000,7600,9200,8200,0];
 const MENUS=[
- {k:'SERVICES',n:'Bill Request',a:'REQUEST',bg:'bg10',dep:'Food & Beverage',lbl:'Card machine requested'},
+ {k:'SERVICES',n:'Bill Please',a:'REQUEST',bg:'bg10',dep:'Food & Beverage',lbl:'Card machine requested'},
  {k:'SERVICES',n:'Trolley Collection',a:'REQUEST',bg:'bg1',dep:'Housekeeping',lbl:'Collect dining trolley'},
  {k:'SERVICES',n:'Order & Collect',a:'REQUEST',bg:'bg4',dep:'Food & Beverage',lbl:'Order ready to collect'},
  {k:'SERVICES',n:'Assistance',a:'REQUEST',bg:'bg8',dep:'Guest Services',lbl:'Guest needs assistance'},
@@ -484,7 +484,7 @@ const run=[
  sc=>{const tabs=[...sc.querySelectorAll('[data-tab]')],panes=[...sc.querySelectorAll('[data-pane]')],url=$('#svc-url'),U=['service-requests','device-menus','qr-codes'];
    const show=t=>{tabs.forEach(e=>e.classList.toggle('act',+e.dataset.tab===t));panes.forEach(e=>e.classList.toggle('on',+e.dataset.pane===t));url.textContent='admin.serv-up.com/'+U[t]};show(0);
    const nr=$('#srnew');nr.classList.remove('in');T(1700,()=>moveCursor($('#addreq'),true,.5,.5));T(2500,()=>{nr.classList.add('in');cur.classList.remove('show')});
-   const M=[['SERVICES','Bill Request','REQUEST','bg10'],['SERVICES','Trolley Collection','REQUEST','bg1'],['MENU','Wine Menu','VIEW MENU','bg0'],['SCAN',"What's On",'SCAN QR','bg9']];
+   const M=[['SERVICES','Bill Please','REQUEST','bg10'],['SERVICES','Trolley Collection','REQUEST','bg1'],['MENU','Wine Menu','VIEW MENU','bg0'],['SCAN',"What's On",'SCAN QR','bg9']];
    const dm=k=>{const x=M[k];$('#dmimg').src='hiw/'+x[3]+'.webp';$('#dmui').innerHTML=`<span class="k">${x[0]}</span><span class="n">${x[1]}</span><span class="p">${x[2]}</span>`;$$('#dml .dmr').forEach((r,j)=>r.classList.toggle('hl',j===k))};
    const wo=$('#dm-wo .sw');wo.classList.remove('on');
    T(3200,()=>{show(1);dm(0)});T(4000,()=>dm(1));T(4700,()=>dm(2));T(5300,()=>moveCursor(wo,true,.5,.5));T(6100,()=>{wo.classList.add('on');dm(3);cur.classList.remove('show')});
@@ -500,7 +500,7 @@ const run=[
    T(3300,()=>moveCursor($('#scanb'),true,.35,.5));T(4100,()=>$('#scanb').classList.add('hl'));
    T(4400,()=>{cur.classList.remove('show');ps.innerHTML=`<div class="cam"><p>Point at the QR on the device</p><div class="vf">${qr()}<i class="scanl"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div></div>`});
    T(6000,()=>{ps.innerHTML=`<div class="added"><span class="tick big"></span><h4>Device added</h4><p>Demo Venue</p><small>Assign its location and menus from your dashboard.</small></div>`;
-     img.style.opacity=1;ui.innerHTML='<span class="k">SERVICES</span><span class="n">Bill Request</span><span class="t">TAP TO SELECT</span><span class="p">REQUEST</span>';$('#dev4 .bz').style.transform='rotate(60deg)';
+     img.style.opacity=1;ui.innerHTML='<span class="k">SERVICES</span><span class="n">Bill Please</span><span class="t">TAP TO SELECT</span><span class="p">REQUEST</span>';$('#dev4 .bz').style.transform='rotate(60deg)';
      st.innerHTML='<span class="online"><i></i>Online · Demo Venue</span>'})},
  ()=>{cur.classList.remove('show');live.reset();T(1800,()=>live.hint())}
 ];

@@ -911,7 +911,7 @@ header.hero{padding-bottom:40px!important}section#how{padding-top:56px!important
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px -12px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .3s}
 .mbar.show{transform:none}
 .mbar b{display:block;font-size:.9rem}.mbar small{display:block;color:var(--muted);font-size:.76rem}
-.mbar .btn{padding:11px 18px;font-size:.92rem;white-space:nowrap}
+.mbar .btn{padding:11px 18px;font-size:.92rem;white-space:nowrap;flex:1;text-align:center}
 body.mbar-on{padding-bottom:76px}}
 body.sales-mode .mbar,body.subscribe-mode .mbar,body.subscribed-mode .mbar,body:has(#cookie:not([hidden])) .mbar{display:none!important}
 .consent a,.ans a[href^="legal/"]{color:var(--leaf);text-decoration:underline;text-underline-offset:2px}
@@ -1167,6 +1167,9 @@ body.fxm-open{overflow:hidden}
 .live-in{margin-top:clamp(48px,6vw,72px);background:none}
 .live-in .live-h3{font:700 clamp(1.6rem,3vw,2.4rem)/1.1 var(--f-display);color:var(--on-night);margin:10px 0 0;letter-spacing:-.01em}
 .plans-demo{margin-top:28px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;color:inherit;font-weight:600}
+.plan-device strong .vat{font-size:.55em;font-weight:600;opacity:.85;white-space:nowrap}
+.sub-plan strong .vat{font-size:.5em;font-weight:600;opacity:.8;white-space:nowrap}
+#s-each::after{content:" + VAT";font-size:.75em;font-weight:500;opacity:.8}
 </style>
 
 <nav class="nav" aria-label="Main">
@@ -1391,7 +1394,7 @@ const io=new IntersectionObserver(es=>{if(es[0].isIntersecting)sel(cur);else{cle
 </section>
 
 <script>(()=>{const sc=document.getElementById('dp-screen');if(!sc)return;
-const M=[["MENU","Wine Menu","VIEW MENU"],["SERVICES","Trolley Collection","REQUEST"],["MENU","Restaurants","VIEW MENU"],["SERVICES","Luggage Collection","REQUEST"],["SERVICES","Order & Collect","REQUEST"],["SERVICES","Room Care","CHOOSE"],["ROOM","Temperature","ADJUST"],["ROOM","Lighting & Curtains","ADJUST"],["SERVICES","Assistance","REQUEST"],["SCAN","What's On","SCAN QR"],["SERVICES","Bill Request","REQUEST"],["WI-FI","Wi-Fi","CONNECT"],["SCAN","Travel Updates","SCAN QR"]];
+const M=[["MENU","Wine Menu","VIEW MENU"],["SERVICES","Trolley Collection","REQUEST"],["MENU","Restaurants","VIEW MENU"],["SERVICES","Luggage Collection","REQUEST"],["SERVICES","Order & Collect","REQUEST"],["SERVICES","Room Care","CHOOSE"],["ROOM","Temperature","ADJUST"],["ROOM","Lighting & Curtains","ADJUST"],["SERVICES","Assistance","REQUEST"],["SCAN","What's On","SCAN QR"],["SERVICES","Bill Please","REQUEST"],["WI-FI","Wi-Fi","CONNECT"],["SCAN","Travel Updates","SCAN QR"]];
 const scr=document.getElementById('dp-scr'),dots=document.getElementById('dp-dots'),pos=document.getElementById('dp-pos');let i=0,t=null,hold=false;
 const OWN='__own';let own={src:'',tf:''},pin=false,D=[];const mkDots=()=>{dots.innerHTML=M.map(()=>'<i></i>').join('');D=[...dots.children]};mkDots();
 const esc=x=>x.replace(/&/g,'&amp;');
@@ -1533,7 +1536,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
       <div class="roi-card"><div class="roi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span class="roi-big">Hours back</span><h3>Staff time saved</h3><p>No walking back and forth or relaying messages. Each request reaches the right person first time.</p></div>
       <div class="roi-card"><div class="roi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div><span class="roi-big">Higher ratings</span><h3>Better reviews</h3><p>Speed and attentiveness are what guests rate. Faster responses, fewer complaints and stronger scores.</p></div>
     </div>
-    <p class="roi-note">From £6.99 per device, per month. <a href="#plans">See plans</a></p>
+    <p class="roi-note">From £6.99 + VAT per device, per month. <a href="#plans">See plans</a></p>
   </div>
 </section>
 
@@ -1564,35 +1567,35 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
     <div class="head">
       <p class="eyebrow">Subscription plans</p>
       <h2>Serve better. Earn more.</h2>
-      <p class="lede">Choose. Request. Right team, instantly. From £6.99 per device, per month.</p>
+      <p class="lede">Choose. Request. Right team, instantly. From £6.99 + VAT per device, per month.</p>
     </div>
     <div class="plans">
       <article class="plan">
         <h3>Core</h3><p class="for">Single-site venues</p>
-        <p class="price"><strong>£6.99</strong><span>per device / month</span></p>
+        <p class="price"><strong>£6.99</strong><span>+ VAT per device / month</span></p>
         <ul><li class="inc">What you get</li><li>2 device menus</li><li>2 event galleries</li><li>Your logo on screen</li><li>Access to reporting tools</li><li>Unlimited requests</li></ul>
         <a class="btn" href="#subscribe-core">Subscribe</a>
       </article>
       <article class="plan featured">
         <span class="tag">Best value</span>
         <h3>Plus</h3><p class="for">Venues that want to sell more</p>
-        <p class="price"><strong>£9.99</strong><span>per device / month</span></p>
+        <p class="price"><strong>£9.99</strong><span>+ VAT per device / month</span></p>
         <ul><li class="inc">Everything in Core, plus</li><li>10 device menus</li><li>4 event galleries</li><li>Scheduled requests</li><li>Secure delivery PIN codes</li><li>Team and shift reports</li></ul>
         <a class="btn" href="#subscribe-plus">Subscribe</a>
       </article>
       <article class="plan pro">
         <span class="tag">Full package</span>
         <h3>Pro</h3><p class="for">Flagships and multi-site groups</p>
-        <p class="price"><strong>£11.99</strong><span>per device / month</span></p>
+        <p class="price"><strong>£11.99</strong><span>+ VAT per device / month</span></p>
         <ul><li class="inc">Everything in Plus, plus</li><li>16 device menus</li><li>10 event galleries</li><li>Multi-venue dashboard</li><li>Group performance reports</li><li>API integration*</li><li>BMS and lighting control*</li></ul>
         <a class="btn" href="#subscribe-pro">Subscribe</a>
       </article>
     </div>
-    <p class="plan-device"><b>One-off</b><strong>£50</strong><span>per device</span><strong>£100</strong><span>set-up fee per venue. Both exclude VAT; plans are billed per device, per month.</span></p>
+    <p class="plan-device"><b>One-off</b><strong>£50<small class="vat"> + VAT</small></strong><span>per device</span><strong>£100<small class="vat"> + VAT</small></strong><span>set-up fee per venue. Plans are billed per device, per month.</span></p>
     <div class="included"><b>Included in every plan</b><span class="chip">Live operations dashboard</span><span class="chip">iPhone and Apple Watch alerts</span><span class="chip">Automatic departmental routing</span><span class="chip">SLA escalation alerts</span><span class="chip">Audit trail and close notes</span><span class="chip">Role-based staff access</span><span class="chip">Real-time request tracking</span><span class="chip">Staff onboarding and training</span><span class="chip">Automatic software updates</span><span class="chip">Technical support</span></div>
     <a class="plan-pilot" href="#sales"><b>Book your free 21-day trial.</b> No cost and no obligation to continue. <span aria-hidden="true">&rarr;</span></a>
     <p class="plans-demo">Want to see it first? <a class="btn btn-primary" href="#sales">Book a demo</a></p>
-    <p class="plan-note">All prices exclude VAT. Plans are billed per device, per month; devices (£50 each) and the set-up fee (£100 per venue) are one-off charges. *Subject to compatibility and integration fees. Full terms as per the Order Form.</p>
+    <p class="plan-note">All prices exclude VAT. Plans are billed per device, per month; devices (£50 + VAT each) and the set-up fee (£100 + VAT per venue) are one-off charges. *Subject to compatibility and integration fees. Full terms as per the Order Form.</p>
   </div>
 </section>
 
@@ -1600,20 +1603,20 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
   <div class="wrap"><a class="faq-back" href="#plans">&larr; Back to plans</a></div>
   <div class="wrap">
     <div class="sales-head">
-      <p class="eyebrow">Subscribe</p>
-      <h2 id="sub-h">Set up your subscription</h2>
-      <p class="lede">Choose your plan and number of devices. We will confirm everything in your Order Form before anything is charged.</p>
+      <p class="eyebrow">Subscription request</p>
+      <h2 id="sub-h">Request your subscription</h2>
+      <p class="lede">Choose your plan and number of devices, then send your request. We will email to confirm we have received it, review it and contact you about next steps. Nothing is charged until we both sign the Order Form.</p>
     </div>
     <div class="sub-grid">
       <form id="sub-form" class="book" name="subscribe" data-netlify="true" netlify-honeypot="bot-field" novalidate><input type="hidden" name="form-name" value="subscribe"><input type="hidden" name="ref"><input type="hidden" name="summary"><p hidden><input name="bot-field"></p>
         <fieldset class="slots">
           <legend>1. Choose your plan</legend>
           <div class="sub-plans" role="radiogroup" aria-label="Plan">
-            <label class="sub-plan"><input type="radio" name="plan" value="Core" data-price="6.99"><span><b>Core</b><small>Single-site venues</small></span><strong>£6.99</strong></label>
-            <label class="sub-plan"><input type="radio" name="plan" value="Plus" data-price="9.99" checked><span><b>Plus</b><small>Best value</small></span><strong>£9.99</strong></label>
-            <label class="sub-plan"><input type="radio" name="plan" value="Pro" data-price="11.99"><span><b>Pro</b><small>Full package</small></span><strong>£11.99</strong></label>
+            <label class="sub-plan"><input type="radio" name="plan" value="Core" data-price="6.99"><span><b>Core</b><small>Single-site venues</small></span><strong>£6.99<small class="vat"> + VAT</small></strong></label>
+            <label class="sub-plan"><input type="radio" name="plan" value="Plus" data-price="9.99" checked><span><b>Plus</b><small>Best value</small></span><strong>£9.99<small class="vat"> + VAT</small></strong></label>
+            <label class="sub-plan"><input type="radio" name="plan" value="Pro" data-price="11.99"><span><b>Pro</b><small>Full package</small></span><strong>£11.99<small class="vat"> + VAT</small></strong></label>
           </div>
-          <p class="slot-note">Per device, per month, excluding VAT. Devices are £50 each and set-up is £100 per venue, one-off.</p>
+          <p class="slot-note">Per device, per month, excluding VAT. Devices are £50 + VAT each and set-up is £100 + VAT per venue, one-off.</p>
         </fieldset>
         <fieldset class="slots">
           <legend>2. Number of devices</legend>
@@ -1650,21 +1653,21 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
         </fieldset>
         <label class="consent" for="u-ok"><input id="u-ok" type="checkbox" required><span>I am authorised to request this subscription on behalf of my business, and I have read the <a href="legal/Serv-Up-Terms-and-Conditions.pdf" target="_blank" rel="noopener">Terms and Conditions</a>, <a href="legal/Serv-Up-SLA.pdf" target="_blank" rel="noopener">Service Level Agreement</a> and <a href="legal/Serv-Up-DPA.pdf" target="_blank" rel="noopener">Data Processing Agreement</a>. I understand it is confirmed only when we both sign the Order Form.</span></label>
         <p class="b2b-note">Serv-Up is sold to businesses only. All prices exclude VAT.</p>
-        <p class="privacy">We use these details to set up your subscription and never sell them. See our <a href="#privacy-policy">Privacy Notice</a>.</p>
-        <button class="btn btn-primary book-btn" type="button" id="sub-btn">Request subscription <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <p class="privacy">We use these details to review your request and contact you, and never sell them. See our <a href="#privacy-policy">Privacy Notice</a>.</p>
+        <button class="btn btn-primary book-btn" type="button" id="sub-btn">Send request <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="book-msg" id="sub-msg" role="status" hidden></div>
       </form>
       <aside class="sub-sum" aria-live="polite">
         <p class="eyebrow">Your summary</p>
         <div class="sum-row"><span>Plan</span><b id="s-plan">Plus</b></div>
         <div class="sum-row"><span>Devices</span><b id="s-qty">10</b></div>
-        <div class="sum-row"><span>Price per device</span><b id="s-each">£9.99</b></div>
+        <div class="sum-row"><span>Per device, per month</span><b id="s-each">£9.99</b></div>
         <div class="sum-total"><span>Monthly total</span><strong id="s-total">£99.90</strong><small>excluding VAT</small></div>
         <div class="sum-row"><span>Devices, one-off (<span id="s-dq">10</span> × £50)</span><b id="s-dev">£500.00</b></div>
         <div class="sum-row"><span>Set-up fee, one-off (per venue)</span><b>£100.00</b></div>
         <div class="sum-total sum-once"><span>One-off total</span><strong id="s-once">£600.00</strong><small>excluding VAT</small></div>
         <ul class="sum-list"><li>12-month term, billed monthly</li><li>Invoices payable within 30 days</li><li>Includes the dashboard, staff app and technical support</li><li>Not sure yet? <a href="#sales">Start with a free 21-day trial</a></li></ul>
-        <ol class="sum-steps"><li>We check your request and send your Order Form.</li><li>You sign it and we agree your installation date.</li><li>Your devices go live and your team starts receiving requests.</li></ol>
+        <ol class="sum-steps"><li>You send your request and we email to confirm we have received it.</li><li>We review your request and contact you by email.</li><li>We send your contract and Order Form for signature.</li><li>We arrange a meeting to agree next steps and your installation date.</li></ol>
       </aside>
     </div>
   </div>
@@ -1675,19 +1678,18 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
     <div class="done-head">
       <span class="done-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <p class="eyebrow">Subscription request</p>
-      <h2 id="done-h">Thank you<span id="d-first"></span>. One last step.</h2>
-      <p class="lede">Send your request to our team and we will reply with your Order Form. Your reference is <b class="d-ref" id="d-ref">SU-000000</b>.</p>
-      <div><a class="btn btn-primary done-send" id="d-resend" href="mailto:hello@serv-up.com" target="_blank" rel="noopener">Send my request <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      <h2 id="done-h">Thank you<span id="d-first"></span>. We have your request.</h2>
+      <p class="lede">Your reference is <b class="d-ref" id="d-ref">SU-000000</b>. We will email you to confirm we have received it, then our team will review it and contact you about next steps.</p>
     </div>
     <div class="sub-grid">
       <div class="book done-main">
         <h3>What happens next</h3>
-        <ol class="done-steps"><li class="now"><b>Send your request</b><span>Press "Send my request" so we know you are ready to go ahead.<a class="btn btn-primary d-send step-send" href="mailto:hello@serv-up.com" target="_blank" rel="noopener">Send my request &rarr;</a></span></li><li><b>Welcome and Order Form</b><span>Our customer success team emails your Order Form for signature, with a short Wi-Fi details form for your IT lead, so we can set up your devices before they arrive.</span></li><li><b>Accounts set-up</b><span>Our finance team confirms your accounts payable contact and completes any supplier forms you need.</span></li><li><b>Staff training</b><span>We book live training for your managers and team, so everyone is ready before go-live.</span></li><li><b>Delivery</b><span>We deliver your devices to your venue.</span></li><li><b>Activation and go-live</b><span>On your activation call we:<ul><li>connect every device to your Wi-Fi</li><li>set up staff, manager and admin accounts</li><li>walk through the dashboard, app and workflows</li><li>set up daily reports for your managers</li></ul></span></li></ol>
+        <ol class="done-steps"><li class="now"><b>Request received</b><span>Your request and reference are with our team. We will email you to confirm.</span></li><li><b>Review</b><span>We review your request, including your venue, plan and number of devices.</span></li><li><b>We contact you</b><span>We email you to answer any questions and confirm the details.</span></li><li><b>Contract and Order Form</b><span>We send your contract and Order Form for signature. Nothing is charged until we both sign.</span></li><li><b>Next-steps meeting</b><span>We arrange a meeting to agree your installation date, Wi-Fi set-up and staff training.</span></li><li><b>Delivery and go-live</b><span>We deliver your devices, set up your accounts and train your team, then your devices go live.</span></li></ol>
         <div class="done-acts">
-          <a class="btn btn-primary d-send" href="mailto:hello@serv-up.com" target="_blank" rel="noopener">Send my request &rarr;</a><a class="btn btn-line" href="#sales-form">Book a call with our team</a>
+          <a class="btn btn-primary" href="#sales-form">Book a call with our team</a>
           
         </div>
-        <p class="privacy">If your email app does not open, email <span class="mail">hello@serv-up.com</span> quoting your reference.</p>
+        <p class="privacy">No confirmation email within one working day? <a id="d-resend" class="d-send" href="mailto:hello@serv-up.com" target="_blank" rel="noopener">Email us your request</a> at hello@serv-up.com, quoting your reference.</p>
       </div>
       <aside class="sub-sum">
         <p class="eyebrow">Your request</p>
@@ -1784,7 +1786,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
     </div>
     <div class="sales-faq" id="sales-faq">
       <h3>Common sales questions</h3>
-      <div class="sq-grid"><details><summary>Is there a free trial?</summary><div class="ans"><p>Yes. We run a free 21-day trial in one area of your venue, with up to 5 devices. Hardware, installation, training and support are all included, and there is no obligation to continue.</p></div></details><details><summary>How quickly can we go live?</summary><div class="ans"><p>Once we have agreed your locations, request types and response targets, we configure the platform, install the devices and train your team. We agree the go-live date with you during the demo.</p></div></details><details><summary>What does it cost?</summary><div class="ans"><p>Serv-Up is charged per device, per month: Core £6.99, Plus £9.99 and Pro £11.99, excluding VAT. One-off charges are £50 per device and a £100 set-up fee per venue, excluding VAT. Your agreed prices are confirmed in your Order Form.</p></div></details><details><summary>Are there set-up or hardware charges?</summary><div class="ans"><p>Yes. There is a one-off set-up fee of £100 per venue, and devices are a one-off purchase at £50 each, both excluding VAT. Any other one-off charges, such as additional training, are set out clearly in your Order Form before you sign. There are no hidden fees.</p></div></details><details><summary>Can we change plan later?</summary><div class="ans"><p>Yes. You can add devices or move to a higher plan at any time. The new fee applies from the date the change is activated.</p></div></details><details><summary>How long is the contract?</summary><div class="ans"><p>The standard term is 12 months and renews automatically. Either side can end it with three months’ written notice before the end of the term.</p></div></details><details><summary>How do we pay?</summary><div class="ans"><p>We invoice monthly in advance. Payment is due within 30 days by bank transfer.</p></div></details><details><summary>Do you work with multi-site groups?</summary><div class="ans"><p>Yes. One account covers every site, and head office can see activity across all of them. Tell us about your estate and we will prepare a quote for each site.</p></div></details><details><summary>Do we need our IT team involved?</summary><div class="ans"><p>Only for the network. The devices need Wi-Fi in each area, ideally on a separate device network. We never connect to your core systems without your written agreement.</p></div></details><details><summary>How do we prove the return?</summary><div class="ans"><p>Before the trial we agree the measures together, such as response times, escalations and close-note completion. At the end you get a written report to support your decision.</p></div></details></div>
+      <div class="sq-grid"><details><summary>Is there a free trial?</summary><div class="ans"><p>Yes. We run a free 21-day trial in one area of your venue, with up to 5 devices. Hardware, installation, training and support are all included, and there is no obligation to continue.</p></div></details><details><summary>How quickly can we go live?</summary><div class="ans"><p>Once we have agreed your locations, request types and response targets, we configure the platform, install the devices and train your team. We agree the go-live date with you during the demo.</p></div></details><details><summary>What does it cost?</summary><div class="ans"><p>Serv-Up is charged per device, per month: Core £6.99 + VAT, Plus £9.99 + VAT and Pro £11.99 + VAT. One-off charges are £50 + VAT per device and a £100 + VAT set-up fee per venue. Your agreed prices are confirmed in your Order Form.</p></div></details><details><summary>Are there set-up or hardware charges?</summary><div class="ans"><p>Yes. There is a one-off set-up fee of £100 + VAT per venue, and devices are a one-off purchase at £50 + VAT each. Any other one-off charges, such as additional training, are set out clearly in your Order Form before you sign. There are no hidden fees.</p></div></details><details><summary>Can we change plan later?</summary><div class="ans"><p>Yes. You can add devices or move to a higher plan at any time. The new fee applies from the date the change is activated.</p></div></details><details><summary>How long is the contract?</summary><div class="ans"><p>The standard term is 12 months and renews automatically. Either side can end it with three months’ written notice before the end of the term.</p></div></details><details><summary>How do we pay?</summary><div class="ans"><p>We invoice monthly in advance. Payment is due within 30 days by bank transfer.</p></div></details><details><summary>Do you work with multi-site groups?</summary><div class="ans"><p>Yes. One account covers every site, and head office can see activity across all of them. Tell us about your estate and we will prepare a quote for each site.</p></div></details><details><summary>Do we need our IT team involved?</summary><div class="ans"><p>Only for the network. The devices need Wi-Fi in each area, ideally on a separate device network. We never connect to your core systems without your written agreement.</p></div></details><details><summary>How do we prove the return?</summary><div class="ans"><p>Before the trial we agree the measures together, such as response times, escalations and close-note completion. At the end you get a written report to support your decision.</p></div></details></div>
     </div>
   </div>
 </section>
@@ -1855,7 +1857,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
       <div class="faq-group" id="faq-plans-and-pricing" data-cat="faq-plans-and-pricing">
         <h3 class="faq-cat">Plans and pricing</h3>
         <details><summary>How is Serv-Up priced?</summary><div class="ans"><p>Serv-Up is a monthly subscription charged per active device. The price depends on the plan you choose (Core, Plus or Pro). Current prices are shown on the Serv-Up subscription plans sheet, and your agreed prices are confirmed in your Order Form. All prices exclude VAT.</p></div></details>
-        <details><summary>Is there a set-up fee or hardware charge?</summary><div class="ans"><p>Yes. There is a one-off set-up fee of £100 per venue, and devices are a one-off purchase at £50 each, both excluding VAT. Any other one-off charges, such as additional training, are set out clearly in your Order Form before you sign. There are no hidden fees.</p></div></details>
+        <details><summary>Is there a set-up fee or hardware charge?</summary><div class="ans"><p>Yes. There is a one-off set-up fee of £100 + VAT per venue, and devices are a one-off purchase at £50 + VAT each. Any other one-off charges, such as additional training, are set out clearly in your Order Form before you sign. There are no hidden fees.</p></div></details>
         <details><summary>Can we mix plans?</summary><div class="ans"><p>Your Order Form sets the plan for each site. If different areas need different plans, we can agree this with you.</p></div></details>
         <details><summary>Can we change plan or add devices?</summary><div class="ans"><p>Yes. You can add devices or move to a higher plan at any time. Let us know and we will update your subscription. The new fee applies from the date the change is activated.</p></div></details>
         <details><summary>How long is the contract?</summary><div class="ans"><p>The standard subscription term is 12 months and renews automatically for further 12-month periods. Either party can end it by giving three months&#x27; written notice before the end of the current term.</p></div></details>
@@ -1924,7 +1926,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
     <h2 id="cta-h">Ready for immediate service delivery?</h2>
     <p class="lede">See Serv-Up working in your own venue, timed and measured, before you spend a penny.</p>
     <div class="ctas"><a class="btn btn-primary" href="#sales">Book a demo</a><a class="btn btn-ghost" href="#plans">See plans</a></div>
-    <ul class="cta-ticks"><li>From £6.99 per device, per month</li><li>No guest personal data held</li></ul>
+    <ul class="cta-ticks"><li>From £6.99 + VAT per device, per month</li><li>No guest personal data held</li></ul>
   </div>
 </section>
 </main>
@@ -2016,7 +2018,7 @@ window.suGo=href=>{try{history.pushState(null,'',href)}catch(_){}apply(href)};ad
         <p class="pol-meta">Last updated: 17 October 2026</p>
         <p>This notice explains how Open Rainbow Ltd, trading as Serv-Up, collects and uses personal information when you visit our website, book a demo or contact us. We have written it to be clear and brief. If anything is unclear, please get in touch.</p>
         <h3 id="pn-who">Who we are</h3><p>Open Rainbow Ltd, trading as Serv-Up (&quot;Serv-Up&quot;, &quot;we&quot;, &quot;us&quot;, &quot;our&quot;), is the data controller for the personal information described in this notice.</p>
-        <p class="pol-key"><strong>Company:</strong> Open Rainbow Ltd, registered in England and Wales, company number 09287157<br><strong>Registered office:</strong> First Floor, 39 High Street, Billericay, CM12 9BA<br><strong>Privacy contact:</strong> <mark>[privacy@ email address]</mark><br><strong>ICO registration number:</strong> <mark>[number]</mark></p>
+        <p class="pol-key"><strong>Company:</strong> Open Rainbow Ltd, registered in England and Wales, company number 09287157<br><strong>Registered office:</strong> First Floor, 39 High Street, Billericay, CM12 9BA<br><strong>Privacy contact:</strong> <a href="mailto:hello@serv-up.com">hello@serv-up.com</a></p>
         <h3 id="pn-1">1. About this notice</h3><p>This notice applies to this website and to enquiries you make through it. It covers:</p><ul><li>visitors to our website</li><li>people who book a demo, request a trial or contact us</li><li>business contacts who receive updates from us</li></ul>
         <p class="pol-key">It does not cover the Serv-Up platform used by our clients and their staff, which is described in our Platform Privacy Policy, available on request. Serv-Up does not collect or hold personal information about the guests or customers of the venues that use it: service requests are identified only by location, such as a table or room number.</p>
         <h3 id="pn-2">2. Information we collect</h3><h4>Information you give us</h4><p>When you book a demo, request a trial or contact us, we collect:</p><ul><li>your name, work email address and job title</li><li>your business name, type of venue and number of sites</li><li>your chosen demo date and time</li><li>anything you choose to tell us in your message or during our conversations</li></ul><p>Please do not send us sensitive personal information, such as health details, through the website.</p>
@@ -2025,32 +2027,31 @@ window.suGo=href=>{try{history.pushState(null,'',href)}catch(_){}apply(href)};ad
         <div class="pol-table"><table><thead><tr><th scope="col">Purpose</th><th scope="col">Information used</th><th scope="col">Lawful basis</th></tr></thead><tbody><tr><td>Arranging and holding your demo or trial</td><td>Contact and business details, chosen slot, message</td><td>Legitimate interests (responding to your request) or steps you ask us to take before entering into a contract</td></tr><tr><td>Answering your enquiries</td><td>Contact details, message</td><td>Legitimate interests</td></tr><tr><td>Sending updates about Serv-Up to business contacts</td><td>Name, work email, business name</td><td>Legitimate interests, with an easy opt-out in every email</td></tr><tr><td>Running the website securely and preventing misuse</td><td>Technical information</td><td>Legitimate interests</td></tr><tr><td>Understanding how the website is used</td><td>Usage information</td><td>Your consent, through the cookie banner</td></tr><tr><td>Meeting legal, tax and accounting obligations</td><td>Any relevant records</td><td>Legal obligation</td></tr></tbody></table></div>
         <p>Where we rely on legitimate interests, we have weighed our interests against yours. You can object at any time (see section 8). We do not use your information for automated decision-making that has a legal or similarly significant effect on you.</p>
         <h3 id="pn-4">4. Marketing</h3><p>If you book a demo or contact us on behalf of your business, we may send you occasional updates about Serv-Up that are relevant to your role. You can unsubscribe at any time using the link in any email or by contacting us. We will then keep only your email address on a suppression list, so that we do not contact you again. We never sell your information.</p>
-        <h3 id="pn-5">5. Who we share it with</h3><p>We share personal information only with organisations that help us run our business, and only as much as they need. They act on our instructions under written contracts:</p><ul><li>website hosting and security: <mark>[hosting provider]</mark></li><li>email, calendar and video-call services used to arrange and run demos: <mark>[provider]</mark></li><li>website analytics, only if you accept analytics cookies: <mark>[analytics provider, if used]</mark></li><li>web fonts, delivered by Google Fonts, which receives your IP address so that your browser can load the fonts</li><li>professional advisers, such as accountants and lawyers, where necessary</li></ul><p>We may also disclose information where the law requires it, to protect our rights, or to a buyer if our business is sold. In that case, your information will remain protected under this notice.</p>
+        <h3 id="pn-5">5. Who we share it with</h3><p>We share personal information only with organisations that help us run our business, and only as much as they need. They act on our instructions under written contracts:</p><ul><li>website hosting and security: Netlify, Inc.</li><li>email, calendar and video-call services used to arrange and run demos: Microsoft 365</li><li>website analytics: none at present. We will update this notice before we add any.</li><li>web fonts, delivered by Google Fonts, which receives your IP address so that your browser can load the fonts</li><li>professional advisers, such as accountants and lawyers, where necessary</li></ul><p>We may also disclose information where the law requires it, to protect our rights, or to a buyer if our business is sold. In that case, your information will remain protected under this notice.</p>
         <h3 id="pn-6">6. Transfers outside the UK</h3><p>Some of our service providers may process information outside the UK. Where they do, we make sure it is protected by a UK adequacy decision, the International Data Transfer Agreement or the UK Addendum to the EU Standard Contractual Clauses, or another safeguard recognised under UK data protection law. Contact us for more detail.</p>
         <h3 id="pn-7">7. How long we keep it</h3><p>We keep personal information only for as long as we need it:</p>
         <div class="pol-table"><table><thead><tr><th scope="col">Information</th><th scope="col">How long</th></tr></thead><tbody><tr><td>Demo and enquiry details</td><td>24 months from our last contact, unless your business becomes a client</td></tr><tr><td>Client contact and billing records</td><td>The length of the contract plus 6 years, for legal and tax purposes</td></tr><tr><td>Marketing suppression list</td><td>For as long as we send marketing, so that we respect your opt-out</td></tr><tr><td>Analytics data</td><td>Up to 14 months</td></tr><tr><td>Cookie choice</td><td>Until you clear it or change your choice</td></tr></tbody></table></div>
         <p>After that, we delete the information or make it fully anonymous.</p>
-        <h3 id="pn-8">8. Your rights</h3><p>Under UK data protection law, you have the right to:</p><ul><li>access a copy of your personal information</li><li>have inaccurate information corrected</li><li>have your information deleted</li><li>restrict how we use it</li><li>object to our use of it, including an absolute right to object to direct marketing</li><li>receive your information in a portable format</li><li>withdraw your consent at any time, where we rely on consent</li></ul><p>To exercise any of these rights, email <mark>[privacy@ email address]</mark>. There is normally no charge. We will reply within one month, and may ask you to confirm your identity first.</p>
+        <h3 id="pn-8">8. Your rights</h3><p>Under UK data protection law, you have the right to:</p><ul><li>access a copy of your personal information</li><li>have inaccurate information corrected</li><li>have your information deleted</li><li>restrict how we use it</li><li>object to our use of it, including an absolute right to object to direct marketing</li><li>receive your information in a portable format</li><li>withdraw your consent at any time, where we rely on consent</li></ul><p>To exercise any of these rights, email <a href="mailto:hello@serv-up.com">hello@serv-up.com</a>. There is normally no charge. We will reply within one month, and may ask you to confirm your identity first.</p>
         <h3 id="cookies-policy">9. Cookies</h3><p>Cookies are small files stored on your device. We use as few as possible. Analytics cookies are set only if you select &quot;Accept all&quot;.</p>
-        <div class="pol-table"><table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead><tbody><tr><td>servup-cookie-choice</td><td>Strictly necessary (stored in your browser)</td><td>Remembers your cookie choice</td><td>Until cleared</td></tr><tr><td><mark>[analytics cookie names]</mark></td><td>Analytics (consent required)</td><td>Counts visits and shows which pages are used, so we can improve the site</td><td>Up to 14 months</td></tr></tbody></table></div>
+        <div class="pol-table"><table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead><tbody><tr><td>servup-cookie-choice</td><td>Strictly necessary (stored in your browser)</td><td>Remembers your cookie choice</td><td>Until cleared</td></tr><tr><td>None at present</td><td>Analytics (consent required)</td><td>Counts visits and shows which pages are used, so we can improve the site</td><td>Up to 14 months</td></tr></tbody></table></div>
         <p class="pol-key">You can change your choice at any time using &quot;Cookie settings&quot; at the foot of any page, or through your browser settings. Blocking strictly necessary storage may stop parts of the site working.</p>
         <h3 id="pn-10">10. Security</h3><p>We protect your information with appropriate technical and organisational measures. The website is served over an encrypted connection (TLS), and access to enquiry details is limited to the people who need them to arrange your demo. No website can be completely secure, but we will act promptly and notify you and the ICO where the law requires if a breach affects your information.</p>
         <h3 id="pn-11">11. Children</h3><p>This website is intended for businesses. It is not aimed at children, and we do not knowingly collect information from anyone under 18.</p>
         <h3 id="pn-12">12. Other websites</h3><p>Our website may link to other websites. We are not responsible for their privacy practices, so please read their own privacy notices.</p>
         <h3 id="pn-13">13. Complaints</h3><p>If you have a concern, please contact us first and we will do our best to resolve it. You also have the right to complain to the Information Commissioner&rsquo;s Office (ICO), the UK data protection regulator: <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk/make-a-complaint</a> or 0303 123 1113.</p>
         <h3 id="pn-14">14. Changes to this notice</h3><p>We may update this notice from time to time. The latest version will always be on this page, with the date it was last updated at the top.</p>
-        <h3 id="pn-15">15. Contact us</h3><p class="pol-key"><strong>Email:</strong> <mark>[privacy@ email address]</mark><br><strong>Post:</strong> Privacy, Open Rainbow Ltd, First Floor, 39 High Street, Billericay, CM12 9BA</p>
+        <h3 id="pn-15">15. Contact us</h3><p class="pol-key"><strong>Email:</strong> <a href="mailto:hello@serv-up.com">hello@serv-up.com</a><br><strong>Post:</strong> Privacy, Open Rainbow Ltd, First Floor, 39 High Street, Billericay, CM12 9BA</p>
       </article>
     </div>
   </div>
 </div>
 <div class="mbar" id="mbar" aria-label="Quick actions">
-  <span><b>Free 21-day trial</b><small>No cost, no obligation</small></span>
   <a class="btn btn-primary" href="#sales">Book a demo</a>
 </div>
 <div class="cookie" id="cookie" role="dialog" aria-label="Cookie preferences" hidden>
   <strong>Cookies on this site</strong>
-  <p>We use essential cookies to make the site work. With your permission we also use analytics cookies to understand how the site is used. See our <a href="#cookies-policy">Cookie Policy</a>.</p>
+  <p>We use only essential cookies to make the site work. We do not use analytics cookies at present. See our <a href="#cookies-policy">Cookie Policy</a>.</p>
   <div class="acts">
     <button class="btn btn-primary" id="ck-accept" type="button">Accept all</button>
     <button class="btn btn-line" id="ck-reject" type="button">Essential only</button>
