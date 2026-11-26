@@ -1170,6 +1170,12 @@ body.fxm-open{overflow:hidden}
 .plan-device strong .vat{font-size:.55em;font-weight:600;opacity:.85;white-space:nowrap}
 .sub-plan strong .vat{font-size:.5em;font-weight:600;opacity:.8;white-space:nowrap}
 #s-each::after{content:" + VAT";font-size:.75em;font-weight:500;opacity:.8}
+.partner{display:flex;align-items:center;gap:28px;margin-top:40px;padding:26px 30px;border:1px solid var(--line);border-radius:18px;background:var(--bg,#fff)}
+.partner-logo{flex:0 0 190px;height:84px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.partner-logo img{max-width:150px;max-height:52px}
+.pl-word{font-weight:700;font-size:1.45rem;letter-spacing:.01em;color:#1d2b4f}
+.partner-txt h3{margin:4px 0 6px}.partner-txt p:last-child{margin:0}
+@media(max-width:640px){.partner{flex-direction:column;align-items:flex-start;padding:22px 20px;gap:18px}.partner-logo{flex-basis:auto;width:100%}}
 </style>
 
 <nav class="nav" aria-label="Main">
@@ -1556,7 +1562,15 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
       <div class="feat"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="8" y="3" width="12" height="22" rx="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Staff app on the move</h3><p>Staff get instant alerts on their phone, accept requests and close them with a note, wherever they are.</p></div>
       <div class="feat"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12h8M10 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Your content on screen</h3><p>Show offers, menus and restaurant bookings between requests, updated on your plan's schedule.</p></div>
       <div class="feat"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 4l10 5-10 5-10-5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14l10 5 10-5M4 19l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Reports and multi-site</h3><p>Response times by area, team and shift, across every site, so you know where to put your staff.</p></div>
-      <div class="feat"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M11 4v6M17 4v6M8 10h12v4a6 6 0 01-12 0zM14 20v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Integrations</h3><p>API access, plus building management and lighting control on the Pro plan, subject to compatibility. PMS connections are in development.</p></div>
+      <div class="feat"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M11 4v6M17 4v6M8 10h12v4a6 6 0 01-12 0zM14 20v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Integrations</h3><p>Knowcross integration, API access, plus building management and lighting control on the Pro plan, subject to compatibility. PMS connections are in development.</p></div>
+    </div>
+    <div class="partner" id="integrations">
+      <div class="partner-logo"><span class="pl-word">Unifocus</span></div>
+      <div class="partner-txt">
+        <p class="eyebrow">Integration partner</p>
+        <h3>Works with Knowcross by Unifocus</h3>
+        <p>Serv-Up integrates with Knowcross, the hospitality operations platform from Unifocus. Guest requests from your devices flow straight into the service and maintenance workflows your team already uses.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -1587,7 +1601,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
         <span class="tag">Full package</span>
         <h3>Pro</h3><p class="for">Flagships and multi-site groups</p>
         <p class="price"><strong>£11.99</strong><span>+ VAT per device / month</span></p>
-        <ul><li class="inc">Everything in Plus, plus</li><li>16 device menus</li><li>10 event galleries</li><li>Multi-venue dashboard</li><li>Group performance reports</li><li>API integration*</li><li>BMS and lighting control*</li></ul>
+        <ul><li class="inc">Everything in Plus, plus</li><li>16 device menus</li><li>10 event galleries</li><li>Multi-venue dashboard</li><li>Group performance reports</li><li>API integration, including Knowcross*</li><li>BMS and lighting control*</li></ul>
         <a class="btn" href="#subscribe-pro">Subscribe</a>
       </article>
     </div>
@@ -1880,6 +1894,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.cat)));show('rest'
       </div>
       <div class="faq-group" id="faq-integrations" data-cat="faq-integrations">
         <h3 class="faq-cat">Integrations</h3>
+        <details><summary>Does Serv-Up work with Knowcross?</summary><div class="ans"><p>Yes. Serv-Up integrates with Knowcross, now part of Unifocus, so guest requests from your devices flow into your existing service and maintenance workflows. Integration is subject to a compatibility check of your systems.</p></div></details>
         <details><summary>Does Serv-Up integrate with our existing systems?</summary><div class="ans"><p>Serv-Up works on its own and needs no integration to start. On the Pro plan, API integration lets Serv-Up exchange information with your other systems, and building management (BMS) and lighting integration lets guests control their room environment. All integrations are subject to a compatibility check of your systems.</p></div></details>
         <details><summary>Do you integrate with property management and booking systems?</summary><div class="ans"><p>We are building integrations with widely used hospitality systems. Tell us which systems you use and we will confirm what is currently available.</p></div></details>
       </div>
