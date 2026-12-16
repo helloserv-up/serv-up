@@ -311,7 +311,7 @@ body.embed .stagewrap{padding-bottom:0!important;display:block!important}
                 <div class="plan" data-plan="plus"><h4>Plus</h4><p>Best value</p><strong>£9.99</strong></div>
                 <div class="plan" data-plan="pro"><h4>Pro</h4><p>Full package</p><strong>£11.99</strong></div>
               </div>
-              <p class="fine">Per device, per month, excluding VAT. Devices are £50 each and set-up is £100 per venue, one-off.</p>
+              <p class="fine">Per device, per month, excluding VAT. Devices are £60 each and set-up is £100 per venue, one-off.</p>
               <p class="sh">2. Number of devices</p>
               <div class="step"><span>−</span><b id="nd">1</b><span id="ndp">+</span></div>
               <p class="sh">3. Your business</p>
@@ -326,9 +326,9 @@ body.embed .stagewrap{padding-bottom:0!important;display:block!important}
               <div class="sr"><span>Devices</span><b id="sm-dev">1</b></div>
               <div class="sr"><span>Price per device</span><b id="sm-ppd">£6.99</b></div>
               <div class="sr tot"><span>Monthly total</span><b id="sm-mon">£6.99</b></div><small>excluding VAT</small>
-              <div class="sr"><span>Devices, one-off</span><b id="sm-d1">£50.00</b></div>
+              <div class="sr"><span>Devices, one-off</span><b id="sm-d1">£60.00</b></div>
               <div class="sr"><span>Set-up fee, one-off</span><b>£100.00</b></div>
-              <div class="sr tot2"><span>One-off total</span><b id="sm-one">£150.00</b></div>
+              <div class="sr tot2"><span>One-off total</span><b id="sm-one">£160.00</b></div>
               <div class="toast" data-at="7000" style="margin-top:12px"><span class="tick"></span>Request sent. Your Order Form is on its way.</div>
             </aside>
           </div></div>
@@ -473,7 +473,7 @@ function renderCopy(i){const c=COPY[i];copy.className='copy'+(c.live?' islive':'
 const run=[
  sc=>{const plus=sc.querySelector('[data-plan=plus]'),core=sc.querySelector('[data-plan=core]');core.classList.add('sel');
    const P={core:6.99,plus:9.99,pro:11.99};let plan='core',n=1;const g=v=>'£'+v.toFixed(2);
-   const upd=()=>{$('#sm-plan').textContent=plan[0].toUpperCase()+plan.slice(1);$('#sm-dev').textContent=n;$('#nd').textContent=n;$('#sm-ppd').textContent=g(P[plan]);$('#sm-mon').textContent=g(P[plan]*n);$('#sm-d1').textContent=g(50*n);$('#sm-one').textContent=g(50*n+100)};upd();
+   const upd=()=>{$('#sm-plan').textContent=plan[0].toUpperCase()+plan.slice(1);$('#sm-dev').textContent=n;$('#nd').textContent=n;$('#sm-ppd').textContent=g(P[plan]);$('#sm-mon').textContent=g(P[plan]*n);$('#sm-d1').textContent=g(60*n);$('#sm-one').textContent=g(60*n+100)};upd();
    T(300,()=>moveCursor(plus,true));T(1100,()=>{core.classList.remove('sel');plus.classList.add('sel');plan='plus';upd()});
    T(1500,()=>moveCursor($('#ndp'),true));for(let k=0;k<4;k++)T(2300+k*280,()=>{n++;upd();const b=$('#ndp');b.classList.add('press');setTimeout(()=>b.classList.remove('press'),120)});
    const f=sc.querySelectorAll('.fld div');T(3500,()=>cur.classList.remove('show'));typeInto(f[0],3500);typeInto(f[1],4100);typeInto(f[2],4700);typeInto(f[3],5200);
